@@ -337,7 +337,7 @@ select {
 /* ---------- the red error line ---------- */
 
 .error {
-  margin: 0 0 4px;
+  margin: 0 0 16px;
   padding: 12px 14px;
   font-size: 14px;
   color: #ffd9d6;
@@ -394,6 +394,128 @@ select {
 .warn p { font-size: 13px; color: #d9c3c1; }
 .warn strong { color: #ffd9d6; }
 
+/* ---------- the week ---------- */
+
+.week-title { margin: 26px 0 14px; }
+
+.day {
+  background: var(--navy-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px 16px 18px;
+  margin: 0 0 14px;
+}
+
+.day-num {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.day-name { font-size: 20px; margin: 2px 0 4px; }
+
+.day-focus { font-size: 13px; color: var(--muted-dark); margin: 0 0 10px; }
+
+.tiny { font-size: 12px; color: var(--muted-dark); margin: 10px 0; }
+
+.moves { list-style: none; margin: 0; padding: 0; }
+
+.moves li { margin-bottom: 7px; }
+
+.move {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  background: var(--navy);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--gold);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: var(--sans);
+}
+
+.move:hover { border-color: var(--gold); }
+
+.move-name { display: block; font-size: 15px; font-weight: 600; color: var(--on-dark); }
+
+.move-dose { display: block; font-size: 12px; color: var(--muted-dark); margin-top: 2px; }
+
+.done {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .6px;
+  text-transform: uppercase;
+  color: var(--on-dark-soft);
+  background: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.done.is-done {
+  color: #0d2416;
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.progress { font-size: 13px; font-weight: 600; color: var(--gold); margin: 0 0 14px; }
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+  margin: 18px 0 0;
+}
+
+.btn2 {
+  padding: 14px 10px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--on-dark);
+  background: var(--navy-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn2:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ---------- the exercise guide ---------- */
+
+.guide-art {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 170px;
+  margin: 0 0 18px;
+  background: var(--navy-2);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--gold);
+}
+
+.guide-art svg { width: 220px; height: 154px; }
+
+#guide-body h2 { margin: 22px 0 10px; }
+
+.steps, .tips, .mistakes { margin: 0 0 4px; padding-left: 22px; }
+
+.steps li, .tips li, .mistakes li { margin-bottom: 8px; font-size: 14px; }
+
+.steps li { color: var(--on-dark); }
+.tips li { color: var(--on-dark-soft); }
+.mistakes li { color: #e8a49f; }
+
 /* ---------- footer ---------- */
 
 footer {
@@ -407,6 +529,46 @@ footer p {
   font-size: 12px;
   color: #5e677f;
   margin: 0 0 6px;
+}
+
+/* ---------- printing ---------- */
+
+@media print {
+  body { background: #fff; color: #000; font-size: 12px; }
+  .nav, footer, .back, .btn, .btn2, .done, .actions { display: none !important; }
+  #screen-form, #screen-guide { display: none !important; }
+  .screen { padding: 0; }
+  .wrap { max-width: none; padding: 0; }
+
+  h1, h2, h3 { color: #000; }
+  .week-title { margin: 0 0 10px; }
+  .progress { color: #000; }
+
+  .day {
+    background: none;
+    border: 1px solid #999;
+    margin-bottom: 12px;
+    page-break-inside: avoid;
+  }
+
+  .day-num, .move-name { color: #000; }
+  .day-focus, .tiny, .move-dose, .hint { color: #444; }
+
+  .move {
+    background: none;
+    border: none;
+    border-left: 2px solid #bbb;
+    border-radius: 0;
+    padding: 4px 0 4px 10px;
+  }
+
+  .number, .warn {
+    background: none;
+    border: 1px solid #999;
+  }
+
+  .number b { color: #000; }
+  .warn h3, .warn p, .warn strong { color: #000; }
 }
 
 /* ---------- wider screens ---------- */

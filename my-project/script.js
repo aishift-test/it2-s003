@@ -77,6 +77,43 @@ function readForm() {
 }
 
 
+// Put saved answers back into the form.
+function fillForm(p) {
+  document.getElementById('name').value = p.name || '';
+  document.getElementById('age').value = p.age || '';
+  document.getElementById('sex').value = p.sex || '';
+  document.getElementById('goal').value = p.goal || 'muscle';
+  document.getElementById('experience').value = String(p.level || 2);
+  document.getElementById('days').value = String(p.days || 3);
+  document.getElementById('length').value = String(p.length || 45);
+  document.getElementById('equipment').value = p.equipment || 'gym';
+  document.getElementById('medical').checked = !!p.medical;
+
+  var units = p.units || 'metric';
+  var radios = document.querySelectorAll('input[name="units"]');
+  for (var i = 0; i < radios.length; i++) {
+    radios[i].checked = radios[i].value === units;
+  }
+
+  if (units === 'metric') {
+    document.getElementById('height-cm').value = p.cm ? Math.round(p.cm) : '';
+    document.getElementById('weight-kg').value = p.kg ? Math.round(p.kg * 10) / 10 : '';
+  } else {
+    var inches = p.cm / 2.54;
+    document.getElementById('height-ft').value = Math.floor(inches / 12);
+    document.getElementById('height-in').value = Math.round(inches % 12);
+    document.getElementById('weight-lb').value = Math.round(p.kg * 2.20462);
+  }
+
+  var types = document.querySelectorAll('input[name="bodytype"]');
+  for (var t = 0; t < types.length; t++) {
+    types[t].checked = types[t].value === p.bodytype;
+  }
+
+  updateUnitBoxes();
+}
+
+
 // ---------- 4. turning feet and pounds into cm and kg ----------
 
 // After this, the rest of the app only ever sees cm and kg.
@@ -164,7 +201,318 @@ function calcNumbers(p) {
 }
 
 
-// ---------- 7. drawing the results screen ----------
+// ---------- 7. the week: splits, slots and days ----------
+
+// A gym user can do everything. A dumbbell user can do dumbbells and
+// bodyweight. A bodyweight user can only do bodyweight.
+var EQUIP_RANK = { gym: 3, dumbbell: 2, none: 1 };
+
+// Some slots have no exercise for some people. For example, there is
+// no bodyweight pull-down. So the slot falls back to a similar one.
+// That way a day is never empty.
+var FALLBACKS = {
+  'pull-vertical': ['pull-horizontal'],
+  'chest-iso':     ['push-horizontal'],
+  'side-delt':     ['push-vertical'],
+  'rear-delt':     ['pull-horizontal'],
+  'biceps':        ['pull-horizontal']
+};
+
+// Which day names and which slots, for each number of training days.
+// The big compound moves come first, on purpose.
+var SPLITS = {
+  2: [
+    { name: 'Full Body A', focus: 'Legs, push and pull',
+      note: 'Start with the big movements while you are fresh.',
+      slots: ['squat', 'push-horizontal', 'pull-horizontal', 'hinge', 'side-delt', 'core', 'conditioning'] },
+    { name: 'Full Body B', focus: 'Hips, shoulders and back',
+      note: 'Same idea, different movements.',
+      slots: ['hinge', 'push-vertical', 'pull-vertical', 'lunge', 'chest-iso', 'core', 'conditioning'] }
+  ],
+  3: [
+    { name: 'Full Body A', focus: 'Legs, push and pull',
+      note: 'Start with the big movements while you are fresh.',
+      slots: ['squat', 'push-horizontal', 'pull-horizontal', 'hinge', 'side-delt', 'core', 'conditioning'] },
+    { name: 'Full Body B', focus: 'Hips, shoulders and back',
+      note: 'Same idea, different movements.',
+      slots: ['hinge', 'push-vertical', 'pull-vertical', 'lunge', 'chest-iso', 'core', 'conditioning'] },
+    { name: 'Full Body C', focus: 'Legs, chest and back again',
+      note: 'The last day of the week. Keep the form tidy.',
+      slots: ['lunge', 'push-horizontal', 'pull-vertical', 'hinge', 'rear-delt', 'core', 'conditioning'] }
+  ],
+  4: [
+    { name: 'Upper A', focus: 'Chest, back, shoulders and arms',
+      note: 'Push first, then pull.',
+      slots: ['push-horizontal', 'pull-horizontal', 'push-vertical', 'pull-vertical', 'side-delt', 'triceps', 'biceps'] },
+    { name: 'Lower A', focus: 'Legs and middle',
+      note: 'Squat first, while your legs are fresh.',
+      slots: ['squat', 'hinge', 'lunge', 'calves', 'core', 'conditioning'] },
+    { name: 'Upper B', focus: 'Shoulders, back, chest and arms',
+      note: 'This time pull first, then push.',
+      slots: ['push-vertical', 'pull-vertical', 'push-horizontal', 'pull-horizontal', 'rear-delt', 'biceps', 'triceps'] },
+    { name: 'Lower B', focus: 'Legs and middle',
+      note: 'Hips first this time.',
+      slots: ['hinge', 'squat', 'lunge', 'calves', 'core', 'conditioning'] }
+  ],
+  5: [
+    { name: 'Push', focus: 'Chest, shoulders and triceps',
+      note: 'Everything you push away from you.',
+      slots: ['push-horizontal', 'push-vertical', 'chest-iso', 'side-delt', 'triceps', 'conditioning'] },
+    { name: 'Pull', focus: 'Back, rear shoulders and biceps',
+      note: 'Everything you pull towards you.',
+      slots: ['pull-vertical', 'pull-horizontal', 'rear-delt', 'biceps', 'core', 'conditioning'] },
+    { name: 'Legs', focus: 'Legs and middle',
+      note: 'Squat first, while your legs are fresh.',
+      slots: ['squat', 'hinge', 'lunge', 'calves', 'core', 'conditioning'] },
+    { name: 'Upper', focus: 'A bit of everything on top',
+      note: 'Lighter than the push and pull days.',
+      slots: ['push-horizontal', 'pull-horizontal', 'push-vertical', 'pull-vertical', 'side-delt', 'triceps', 'biceps'] },
+    { name: 'Lower', focus: 'A bit of everything below',
+      note: 'Hips first this time.',
+      slots: ['hinge', 'squat', 'lunge', 'calves', 'core', 'conditioning'] }
+  ],
+  6: [
+    { name: 'Push A', focus: 'Chest, shoulders and triceps',
+      note: 'Everything you push away from you.',
+      slots: ['push-horizontal', 'push-vertical', 'chest-iso', 'side-delt', 'triceps', 'conditioning'] },
+    { name: 'Pull A', focus: 'Back, rear shoulders and biceps',
+      note: 'Everything you pull towards you.',
+      slots: ['pull-vertical', 'pull-horizontal', 'rear-delt', 'biceps', 'core', 'conditioning'] },
+    { name: 'Legs A', focus: 'Legs and middle',
+      note: 'Squat first, while your legs are fresh.',
+      slots: ['squat', 'hinge', 'lunge', 'calves', 'core', 'conditioning'] },
+    { name: 'Push B', focus: 'Shoulders first this time',
+      note: 'The same muscles, in a different order.',
+      slots: ['push-vertical', 'push-horizontal', 'side-delt', 'chest-iso', 'triceps', 'conditioning'] },
+    { name: 'Pull B', focus: 'Rowing first this time',
+      note: 'The same muscles, in a different order.',
+      slots: ['pull-horizontal', 'pull-vertical', 'biceps', 'rear-delt', 'core', 'conditioning'] },
+    { name: 'Legs B', focus: 'Hips first this time',
+      note: 'The same muscles, in a different order.',
+      slots: ['hinge', 'squat', 'lunge', 'calves', 'core', 'conditioning'] }
+  ]
+};
+
+// How many exercises fit in a workout of each length.
+var MOVES_PER_WORKOUT = { 30: 4, 45: 6, 60: 8 };
+
+var WARMUP = 'Warm-up: 5 minutes of easy cardio, then one light set of the first exercise with no weight.';
+var COOLDOWN = 'Cool-down: 3 to 5 minutes of easy walking, then stretch the muscles you trained. Hold each stretch for 20 to 30 seconds.';
+
+
+// ---------- 8. choosing the exercises ----------
+
+// Every exercise the user is allowed to do for this slot.
+function candidatesFor(slot, p) {
+  var cap = EQUIP_RANK[p.equipment];
+  return EXERCISES.filter(function (e) {
+    return e.slots.indexOf(slot) >= 0 &&
+           EQUIP_RANK[e.equipment] <= cap &&
+           e.minLevel <= p.level;
+  });
+}
+
+// Pick one exercise for a slot.
+// The rule: the one used least this week wins. That spreads the
+// exercises out over the week without any complicated bookkeeping.
+function pickExercise(slot, p, usedToday, usedThisWeek) {
+  var tries = [slot].concat(FALLBACKS[slot] || []);
+
+  for (var t = 0; t < tries.length; t++) {
+    // Never use the same exercise twice in one day. If the only
+    // option is already used today, this slot is simply left out and
+    // the day is one move shorter.
+    var pool = candidatesFor(tries[t], p).filter(function (e) {
+      return !usedToday[e.id];
+    });
+    if (!pool.length) continue;
+
+    pool.sort(function (a, b) {
+      var ua = usedThisWeek[a.id] || 0;
+      var ub = usedThisWeek[b.id] || 0;
+      if (ua !== ub) return ua - ub;               // least used first
+
+      // Then prefer the equipment the user actually has.
+      var ea = EQUIP_RANK[a.equipment];
+      var eb = EQUIP_RANK[b.equipment];
+      if (ea !== eb) return eb - ea;
+
+      if (a.minLevel !== b.minLevel) return b.minLevel - a.minLevel;
+      return a.id < b.id ? -1 : 1;                 // always the same answer
+    });
+
+    return pool[0];
+  }
+  return null;
+}
+
+// Build the whole week.
+function buildWeek(p) {
+  var split = SPLITS[p.days];
+  var target = MOVES_PER_WORKOUT[p.length];
+  if (p.level === 1) target = Math.max(3, target - 1);   // beginners do a little less
+
+  var usedThisWeek = {};
+  var days = [];
+
+  for (var d = 0; d < split.length; d++) {
+    var tpl = split[d];
+    var usedToday = {};
+    var picked = [];
+
+    for (var s = 0; s < tpl.slots.length; s++) {
+      if (picked.length >= target) break;
+      var ex = pickExercise(tpl.slots[s], p, usedToday, usedThisWeek);
+      if (!ex) continue;
+      usedToday[ex.id] = true;
+      usedThisWeek[ex.id] = (usedThisWeek[ex.id] || 0) + 1;
+      picked.push(ex);
+    }
+
+    days.push({ name: tpl.name, focus: tpl.focus, note: tpl.note, exercises: picked });
+  }
+
+  return { days: days };
+}
+
+
+// ---------- 9. sets, reps and rest ----------
+
+var DOSES = {
+  fat:      { c: { sets: 3, reps: '12-15', rest: 45 },  i: { sets: 3, reps: '15-20', rest: 30 } },
+  muscle:   { c: { sets: 4, reps: '8-12',  rest: 90 },  i: { sets: 3, reps: '12-15', rest: 60 } },
+  strength: { c: { sets: 5, reps: '3-5',   rest: 150 }, i: { sets: 3, reps: '8-10',  rest: 90 } },
+  general:  { c: { sets: 3, reps: '10-12', rest: 60 },  i: { sets: 2, reps: '12-15', rest: 45 } }
+};
+
+function prescribe(ex, p) {
+  var base = DOSES[p.goal][ex.compound ? 'c' : 'i'];
+  var sets = base.sets;
+  var rest = base.rest;
+
+  if (p.level === 1) { sets -= 1; rest += 15; }        // beginners: a little less
+  if (p.level === 3) { sets += 1; rest -= 15; }        // advanced: a little more
+
+  if (p.bodytype === 'ecto') rest += 15;
+  if (p.bodytype === 'endo') {
+    rest -= 15;
+    if (!ex.compound) sets += 1;
+  }
+
+  sets = Math.max(2, Math.min(6, sets));
+  rest = Math.max(20, Math.min(240, rest));
+
+  var note = '';
+  if (p.bodytype === 'ecto') note = 'Keep it heavy and stop at the low end of the reps.';
+  if (p.bodytype === 'endo') note = 'Aim for the top of the reps and keep moving.';
+
+  return { sets: sets, reps: base.reps, rest: rest, perSide: ex.unilateral, note: note };
+}
+
+
+// ---------- 10. drawing the week ----------
+
+function renderWeek() {
+  var p = appState.profile;
+  var week = appState.plan;
+  var html = '';
+
+  html += '<h2 class="week-title">Your week</h2>';
+  html += '<p class="progress" id="progress"></p>';
+
+  for (var d = 0; d < week.days.length; d++) {
+    var day = week.days[d];
+    html += '<div class="day" id="day-' + d + '">';
+    html += '<span class="day-num">Day ' + (d + 1) + '</span>';
+    html += '<h3 class="day-name">' + day.name + '</h3>';
+    html += '<p class="day-focus">' + day.focus + '. ' + day.note + '</p>';
+    html += '<p class="tiny">' + WARMUP + '</p>';
+    html += '<ol class="moves">';
+
+    for (var i = 0; i < day.exercises.length; i++) {
+      var ex = day.exercises[i];
+      var dose = prescribe(ex, p);
+      var doseText = dose.sets + ' sets x ' + dose.reps + ' reps';
+      if (dose.perSide) doseText = doseText + ' per side';
+      doseText = doseText + ' - rest ' + dose.rest + 's';
+
+      html += '<li><button class="move" type="button" data-id="' + ex.id + '">';
+      html += '<span class="move-name">' + ex.name + '</span>';
+      html += '<span class="move-dose">' + doseText + '</span>';
+      html += '</button></li>';
+    }
+
+    html += '</ol>';
+    html += '<p class="tiny">' + COOLDOWN + '</p>';
+    var isDone = !!appState.done['d' + d];
+    html += '<button class="done' + (isDone ? ' is-done' : '') + '" type="button" data-day="' + d + '">'
+          + (isDone ? 'Done' : 'Mark as done') + '</button>';
+    html += '</div>';
+  }
+
+  html += '<p class="tiny">Tap any exercise to see how to do it.</p>';
+  html += '<div class="actions">';
+  html += '<button class="btn2" id="print-btn" type="button">Print my plan</button>';
+  html += '<button class="btn2" id="download-btn" type="button">Download my plan</button>';
+  html += '</div>';
+  html += '<p class="tiny">Your ticks are saved only in this browser. Clearing your '
+        + 'browser data erases them.</p>';
+
+  return html;
+}
+
+
+// ---------- 11. one exercise, in detail ----------
+
+function openGuide(id) {
+  var ex = null;
+  for (var i = 0; i < EXERCISES.length; i++) {
+    if (EXERCISES[i].id === id) { ex = EXERCISES[i]; break; }
+  }
+  if (!ex) return;
+
+  var dose = prescribe(ex, appState.profile);
+
+  var html = '';
+  html += '<div class="guide-art">' + (ART[ex.art] || '') + '</div>';
+  html += '<h1>' + ex.name + '</h1>';
+  html += '<p class="sub">' + ex.muscleGroup + ' &middot; ' + dose.sets + ' sets x '
+        + dose.reps + ' reps' + (dose.perSide ? ' per side' : '') + ' &middot; rest '
+        + dose.rest + ' seconds</p>';
+
+  if (dose.note) html += '<p class="hint">' + dose.note + '</p>';
+
+  if (ex.caution) {
+    html += '<p class="error">' + ex.caution + '</p>';
+  }
+
+  html += '<h2>How to do it</h2><ol class="steps">';
+  for (var s = 0; s < ex.steps.length; s++) {
+    html += '<li>' + ex.steps[s] + '</li>';
+  }
+  html += '</ol>';
+
+  html += '<h2>Form tips</h2><ul class="tips">';
+  for (var t = 0; t < ex.tips.length; t++) {
+    html += '<li>' + ex.tips[t] + '</li>';
+  }
+  html += '</ul>';
+
+  html += '<h2>Common mistakes</h2><ul class="mistakes">';
+  for (var m = 0; m < ex.mistakes.length; m++) {
+    html += '<li>' + ex.mistakes[m] + '</li>';
+  }
+  html += '</ul>';
+
+  html += '<p class="tiny">This picture shows the movement, not your form. Your grip '
+        + 'and your equipment may be different. If it hurts, and not just burns, stop.</p>';
+
+  document.getElementById('guide-body').innerHTML = html;
+  showScreen('screen-guide');
+}
+
+
+// ---------- 12. drawing the results screen ----------
 
 function showResults() {
   var p = appState.profile;
@@ -206,15 +554,16 @@ function showResults() {
   }
   html += '</div>';
 
-  // the week goes here in stage 3
-  html += '<div id="week"></div>';
+  // the week
+  html += renderWeek();
 
   document.getElementById('results-body').innerHTML = html;
+  updateProgress();
   showScreen('screen-results');
 }
 
 
-// ---------- 8. the button on the form ----------
+// ---------- 13. the button on the form ----------
 
 document.getElementById('plan-form').addEventListener('submit', function (event) {
   event.preventDefault();   // stop the page reloading
@@ -232,11 +581,145 @@ document.getElementById('plan-form').addEventListener('submit', function (event)
 
   errorBox.classList.add('hidden');
   appState.profile = p;
+  appState.plan = buildWeek(p);
+  saveProfile();
   showResults();
 });
 
 
-// ---------- 9. the two back buttons ----------
+// ---------- 14. tapping an exercise, or a done button ----------
+
+// The week is drawn after the page loads, so we listen on the whole
+// results box instead of on each button.
+document.getElementById('results-body').addEventListener('click', function (event) {
+  var move = event.target.closest ? event.target.closest('.move') : null;
+  if (move) {
+    openGuide(move.getAttribute('data-id'));
+    return;
+  }
+
+  var done = event.target.closest ? event.target.closest('.done') : null;
+  if (done) {
+    var day = done.getAttribute('data-day');
+    appState.lastDay = parseInt(day, 10);
+
+    // Tick it, or untick it.
+    if (appState.done['d' + day]) delete appState.done['d' + day];
+    else appState.done['d' + day] = true;
+
+    var isDone = !!appState.done['d' + day];
+    done.textContent = isDone ? 'Done' : 'Mark as done';
+    done.classList.toggle('is-done', isDone);
+
+    updateProgress();
+    saveDone();
+    return;
+  }
+
+  if (event.target.id === 'print-btn') {
+    window.print();
+    return;
+  }
+
+  if (event.target.id === 'download-btn') {
+    downloadPlan();
+  }
+});
+
+// "3 of 4 days done this week."
+function updateProgress() {
+  var box = document.getElementById('progress');
+  if (!box) return;
+  var total = appState.plan.days.length;
+  var count = 0;
+  for (var i = 0; i < total; i++) {
+    if (appState.done['d' + i]) count++;
+  }
+  box.textContent = count + ' of ' + total + ' days done this week.';
+}
+
+
+// ---------- 16. saving in the browser ----------
+
+var PROFILE_KEY = 'gymPlannerProfile';
+var DONE_KEY = 'gymPlannerDone';
+
+function saveProfile() {
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(appState.profile));
+  } catch (e) {
+    // Private browsing can block this. The page still works.
+  }
+}
+
+function saveDone() {
+  try {
+    localStorage.setItem(DONE_KEY, JSON.stringify(appState.done));
+  } catch (e) {}
+}
+
+function loadSaved() {
+  var saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+    appState.done = JSON.parse(localStorage.getItem(DONE_KEY) || '{}');
+  } catch (e) {
+    saved = null;
+    appState.done = {};
+  }
+
+  if (!saved) return false;
+
+  // Put the saved answers back in the form, then build the same plan.
+  appState.profile = saved;
+  fillForm(saved);
+  appState.plan = buildWeek(saved);
+  showResults();
+  return true;
+}
+
+
+// ---------- 17. printing and downloading ----------
+
+function downloadPlan() {
+  var p = appState.profile;
+  var text = 'MY WORKOUT PLAN\n';
+  if (p.name) text += 'For ' + p.name + '\n';
+  text += '\n';
+
+  for (var d = 0; d < appState.plan.days.length; d++) {
+    var day = appState.plan.days[d];
+    text += 'DAY ' + (d + 1) + ' - ' + day.name.toUpperCase() + '\n';
+    text += day.focus + '. ' + day.note + '\n';
+    text += WARMUP + '\n\n';
+
+    for (var i = 0; i < day.exercises.length; i++) {
+      var ex = day.exercises[i];
+      var dose = prescribe(ex, p);
+      text += '  ' + (i + 1) + '. ' + ex.name + '\n';
+      text += '     ' + dose.sets + ' sets x ' + dose.reps + ' reps';
+      if (dose.perSide) text += ' per side';
+      text += ' - rest ' + dose.rest + ' seconds\n';
+    }
+
+    text += '\n' + COOLDOWN + '\n\n';
+  }
+
+  text += 'General fitness information, not medical advice.\n';
+
+  var blob = new Blob([text], { type: 'text/plain' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'my-workout-plan.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+
+// ---------- 15. the two back buttons ----------
 
 document.getElementById('back-to-form').addEventListener('click', function () {
   showScreen('screen-form');
@@ -250,3 +733,7 @@ document.getElementById('back-to-results').addEventListener('click', function ()
 // ---------- start ----------
 
 updateUnitBoxes();
+
+// If this person has used the tool before, put them straight back on
+// their plan. Otherwise leave them on the form.
+loadSaved();

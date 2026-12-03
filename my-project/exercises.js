@@ -256,7 +256,7 @@ var EXERCISES = [
   },
   {
     id: "incline-db-press", name: "Incline Dumbbell Press", muscleGroup: "Chest",
-    slots: ["push-horizontal"], equipment: "dumbbell", minLevel: 2, compound: true,
+    slots: ["push-horizontal"], equipment: "dumbbell", minLevel: 1, compound: true,
     unilateral: false, art: "press-incline",
     steps: [
       "Set the bench to about 30 degrees.",
@@ -282,6 +282,18 @@ var EXERCISES = [
     mistakes: ["Letting your hips sag.", "Flaring your elbows out to 90 degrees."]
   },
   {
+    id: "incline-push-up", name: "Incline Push-Up", muscleGroup: "Chest",
+    slots: ["push-horizontal"], equipment: "none", minLevel: 1, compound: true,
+    unilateral: false, art: "push-up",
+    steps: [
+      "Put your hands on a table, a bench or a step.",
+      "Make a straight line from your head to your heels.",
+      "Lower your chest to the edge, then push back up."
+    ],
+    tips: ["The higher the surface, the easier it is. Start high and work lower."],
+    mistakes: ["Letting your hips sag."]
+  },
+  {
     id: "machine-chest-press", name: "Machine Chest Press", muscleGroup: "Chest",
     slots: ["push-horizontal"], equipment: "gym", minLevel: 1, compound: true,
     unilateral: false, art: "press-flat",
@@ -304,6 +316,18 @@ var EXERCISES = [
     ],
     tips: ["Think about hugging a tree, not pressing."],
     mistakes: ["Using too much weight and turning it into a press."]
+  },
+  {
+    id: "pec-deck", name: "Machine Chest Fly", muscleGroup: "Chest",
+    slots: ["chest-iso"], equipment: "gym", minLevel: 1, compound: false,
+    unilateral: false, art: "fly-chest",
+    steps: [
+      "Sit with your back flat on the pad and your forearms on the arm pads.",
+      "Bring the pads together in front of your chest.",
+      "Open your arms slowly until you feel a stretch, then repeat."
+    ],
+    tips: ["Set the seat so the pads are level with your chest."],
+    mistakes: ["Letting the pads snap back open."]
   },
   {
     id: "db-fly", name: "Dumbbell Fly", muscleGroup: "Chest",
@@ -369,7 +393,7 @@ var EXERCISES = [
   },
   {
     id: "pike-push-up", name: "Pike Push-Up", muscleGroup: "Shoulders",
-    slots: ["push-vertical"], equipment: "none", minLevel: 2, compound: true,
+    slots: ["push-vertical"], equipment: "none", minLevel: 1, compound: true,
     unilateral: false, art: "press-overhead",
     steps: [
       "Start in a push-up position, then walk your feet in and lift your hips high.",
@@ -485,6 +509,18 @@ var EXERCISES = [
     mistakes: ["Twisting your body to lift the weight."]
   },
   {
+    id: "chest-supported-db-row", name: "Chest-Supported Dumbbell Row", muscleGroup: "Back",
+    slots: ["pull-horizontal"], equipment: "dumbbell", minLevel: 1, compound: true,
+    unilateral: false, art: "row-horizontal",
+    steps: [
+      "Lie face down on an incline bench with a dumbbell in each hand.",
+      "Let your arms hang straight down.",
+      "Pull the dumbbells up to your ribs, then lower them slowly."
+    ],
+    tips: ["Your chest stays on the bench the whole time.", "This one is kind to your lower back."],
+    mistakes: ["Lifting your chest off the bench to help."]
+  },
+  {
     id: "seated-cable-row", name: "Seated Cable Row", muscleGroup: "Back",
     slots: ["pull-horizontal"], equipment: "gym", minLevel: 1, compound: true,
     unilateral: false, art: "row-horizontal",
@@ -507,6 +543,18 @@ var EXERCISES = [
     ],
     tips: ["Keep your back straight the whole time.", "Do not stand up as you pull."],
     mistakes: ["Rounding your lower back.", "Using a weight you cannot control."]
+  },
+  {
+    id: "db-pullover", name: "Dumbbell Pullover", muscleGroup: "Back",
+    slots: ["pull-vertical"], equipment: "dumbbell", minLevel: 2, compound: true,
+    unilateral: false, art: "pulldown-vertical",
+    steps: [
+      "Lie on a bench holding one dumbbell over your chest with both hands.",
+      "Keep a small bend in your elbows and lower the dumbbell back over your head.",
+      "Stop when you feel a stretch, then pull it back over your chest."
+    ],
+    tips: ["Go light and move slowly.", "Keep your ribs down, do not arch your back."],
+    mistakes: ["Using a heavy weight and arching your back."]
   },
   {
     id: "inverted-row", name: "Inverted Row", muscleGroup: "Back",
@@ -560,7 +608,7 @@ var EXERCISES = [
   },
   {
     id: "prone-y-raise", name: "Prone Y Raise", muscleGroup: "Back",
-    slots: ["rear-delt"], equipment: "none", minLevel: 2, compound: false,
+    slots: ["rear-delt"], equipment: "none", minLevel: 1, compound: false,
     unilateral: false, art: "fly-rear",
     steps: [
       "Lie face down on the floor with your arms stretched out in a Y shape.",
@@ -569,5 +617,566 @@ var EXERCISES = [
     ],
     tips: ["Keep your neck relaxed and look at the floor."],
     mistakes: ["Lifting your head and chest off the floor."]
+  },
+  {
+    id: "reverse-snow-angel", name: "Reverse Snow Angel", muscleGroup: "Back",
+    slots: ["rear-delt"], equipment: "none", minLevel: 1, compound: false,
+    unilateral: false, art: "fly-rear",
+    steps: [
+      "Lie face down with your arms by your sides, palms down.",
+      "Lift your arms off the floor and sweep them up over your head.",
+      "Sweep them back down to your sides. Keep them off the floor the whole time."
+    ],
+    tips: ["Small, slow movements. Do not lift your head."],
+    mistakes: ["Lifting your chest off the floor."]
+  },
+
+  // ===== biceps, bending the elbow =====
+  {
+    id: "db-curl", name: "Dumbbell Curl", muscleGroup: "Biceps",
+    slots: ["biceps"], equipment: "dumbbell", minLevel: 1, compound: false,
+    unilateral: false, art: "curl",
+    steps: [
+      "Stand tall with a dumbbell in each hand, arms straight down, palms facing forward.",
+      "Curl the dumbbells up towards your shoulders.",
+      "Lower them slowly all the way down."
+    ],
+    tips: ["Keep your elbows close to your sides.", "Do not swing your body."],
+    mistakes: ["Rocking back to lift the weight."]
+  },
+  {
+    id: "barbell-curl", name: "Barbell Curl", muscleGroup: "Biceps",
+    slots: ["biceps"], equipment: "gym", minLevel: 1, compound: false,
+    unilateral: false, art: "curl",
+    steps: [
+      "Stand with the bar in your hands, palms facing forward, arms straight.",
+      "Curl the bar up to your chest.",
+      "Lower it slowly until your arms are straight again."
+    ],
+    tips: ["Keep your elbows still, like they are pinned to your sides."],
+    mistakes: ["Leaning back and swinging the bar up."]
+  },
+  {
+    id: "hammer-curl", name: "Hammer Curl", muscleGroup: "Biceps",
+    slots: ["biceps"], equipment: "dumbbell", minLevel: 1, compound: false,
+    unilateral: false, art: "curl",
+    steps: [
+      "Hold a dumbbell in each hand with your palms facing your body.",
+      "Curl them up towards your shoulders without turning your wrists.",
+      "Lower slowly."
+    ],
+    tips: ["This grip is easier on the elbow than a normal curl."],
+    mistakes: ["Letting the dumbbells drop fast."]
+  },
+  {
+    id: "cable-curl", name: "Cable Curl", muscleGroup: "Biceps",
+    slots: ["biceps"], equipment: "gym", minLevel: 1, compound: false,
+    unilateral: false, art: "curl",
+    steps: [
+      "Stand in front of a low cable and hold the bar with your palms facing up.",
+      "Curl the bar up towards your chest.",
+      "Let it go back down slowly."
+    ],
+    tips: ["The cable keeps the weight on your arm the whole way."],
+    mistakes: ["Standing too close and letting the weight rest."]
+  },
+  {
+    id: "self-curl", name: "Self-Resistance Curl", muscleGroup: "Biceps",
+    slots: ["biceps"], equipment: "none", minLevel: 1, compound: false,
+    unilateral: true, art: "curl",
+    steps: [
+      "Put one hand under the other, palm to palm.",
+      "Push down with the top hand while you curl the bottom hand up.",
+      "Fight it the whole way, then swap hands."
+    ],
+    tips: ["Push down as hard as you can. Your own arm is the weight."],
+    mistakes: ["Going too fast to feel it."]
+  },
+
+  // ===== triceps, straightening the elbow =====
+  {
+    id: "cable-pushdown", name: "Cable Triceps Pushdown", muscleGroup: "Triceps",
+    slots: ["triceps"], equipment: "gym", minLevel: 1, compound: false,
+    unilateral: false, art: "triceps-extension",
+    steps: [
+      "Stand at a high cable and hold the bar with your palms facing down.",
+      "Keep your elbows at your sides and push the bar down until your arms are straight.",
+      "Let the bar come back up slowly."
+    ],
+    tips: ["Only your forearms move. Your elbows stay still."],
+    mistakes: ["Leaning over the bar and pushing with your body."]
+  },
+  {
+    id: "overhead-db-extension", name: "Overhead Dumbbell Extension", muscleGroup: "Triceps",
+    slots: ["triceps"], equipment: "dumbbell", minLevel: 1, compound: false,
+    unilateral: false, art: "triceps-extension",
+    steps: [
+      "Hold one dumbbell with both hands above your head.",
+      "Lower it behind your head by bending your elbows.",
+      "Push it back up until your arms are straight."
+    ],
+    tips: ["Keep your elbows pointing forward, not out wide."],
+    mistakes: ["Arching your back.", "Letting your elbows flare out."]
+  },
+  {
+    id: "skull-crusher", name: "Skull Crusher", muscleGroup: "Triceps",
+    slots: ["triceps"], equipment: "gym", minLevel: 2, compound: false,
+    unilateral: false, art: "triceps-extension",
+    steps: [
+      "Lie on a bench holding a bar above your chest with your arms straight.",
+      "Bend your elbows and lower the bar towards your forehead.",
+      "Push it back up until your arms are straight."
+    ],
+    tips: ["Keep your upper arms still and only move from the elbow."],
+    mistakes: ["Going too heavy. Start light."]
+  },
+  {
+    id: "bench-dip", name: "Bench Dip", muscleGroup: "Triceps",
+    slots: ["triceps"], equipment: "none", minLevel: 1, compound: true,
+    unilateral: false, art: "triceps-extension",
+    steps: [
+      "Sit on a bench or a sturdy chair and put your hands next to your hips.",
+      "Slide your bottom off the bench, holding your weight on your hands.",
+      "Bend your elbows to lower yourself, then push back up."
+    ],
+    tips: ["Keep your back close to the bench.", "Bend your knees to make it easier."],
+    mistakes: ["Going too deep and hurting the shoulder."]
+  },
+  {
+    id: "diamond-push-up", name: "Diamond Push-Up", muscleGroup: "Triceps",
+    slots: ["triceps"], equipment: "none", minLevel: 2, compound: true,
+    unilateral: false, art: "push-up",
+    steps: [
+      "Get into a push-up position and bring your hands together under your chest.",
+      "Make a straight line from head to heels.",
+      "Lower your chest to your hands, then push back up."
+    ],
+    tips: ["Keep your elbows close to your body.", "Do it on your knees if it is too hard."],
+    mistakes: ["Letting your hips sag."]
+  },
+
+  // ===== quads, the front of the legs =====
+  {
+    id: "goblet-squat", name: "Goblet Squat", muscleGroup: "Legs",
+    slots: ["squat"], equipment: "dumbbell", minLevel: 1, compound: true,
+    unilateral: false, art: "squat-bodyweight",
+    steps: [
+      "Hold one dumbbell upright against your chest with both hands.",
+      "Stand with your feet a little wider than your hips.",
+      "Sit down between your feet, then stand back up."
+    ],
+    tips: ["Keep your chest up and your heels on the floor.", "Go as low as you can control."],
+    mistakes: ["Letting your knees fall inwards."]
+  },
+  {
+    id: "back-squat", name: "Barbell Back Squat", muscleGroup: "Legs",
+    slots: ["squat"], equipment: "gym", minLevel: 2, compound: true,
+    unilateral: false, art: "squat-barbell",
+    steps: [
+      "Rest the bar on your upper back, not on your neck.",
+      "Stand with your feet a little wider than your hips, toes turned out slightly.",
+      "Sit down and back, then push the floor away to stand up."
+    ],
+    tips: [
+      "Keep your whole foot on the floor.",
+      "Use the safety bars in the rack while you learn."
+    ],
+    mistakes: ["Letting your knees fall in.", "Letting your heels lift off the floor."]
+  },
+  {
+    id: "leg-press", name: "Leg Press", muscleGroup: "Legs",
+    slots: ["squat"], equipment: "gym", minLevel: 1, compound: true,
+    unilateral: false, art: "squat-bodyweight",
+    steps: [
+      "Sit in the machine with your feet flat on the platform, shoulder width apart.",
+      "Push the platform away until your legs are almost straight.",
+      "Lower it slowly until your knees are bent about 90 degrees."
+    ],
+    tips: ["Do not lock your knees at the top.", "Keep your bottom on the seat."],
+    mistakes: ["Going so deep your lower back lifts off the seat."]
+  },
+  {
+    id: "bodyweight-squat", name: "Bodyweight Squat", muscleGroup: "Legs",
+    slots: ["squat"], equipment: "none", minLevel: 1, compound: true,
+    unilateral: false, art: "squat-bodyweight",
+    steps: [
+      "Stand with your feet a little wider than your hips.",
+      "Push your hips back and bend your knees, like sitting into a chair.",
+      "Stand back up and squeeze your bottom at the top."
+    ],
+    tips: ["Keep your chest up and your heels down.", "Hold a chair for balance if you need to."],
+    mistakes: ["Letting your knees fall inwards."]
+  },
+  {
+    id: "leg-extension", name: "Leg Extension", muscleGroup: "Legs",
+    slots: ["squat"], equipment: "gym", minLevel: 1, compound: false,
+    unilateral: false, art: "squat-bodyweight",
+    steps: [
+      "Sit in the machine with the pad on your shins, just above your feet.",
+      "Straighten your legs until they are almost straight.",
+      "Lower slowly."
+    ],
+    tips: ["Pause for a second at the top."],
+    mistakes: ["Kicking the weight up with speed."]
+  },
+  {
+    id: "wall-sit", name: "Wall Sit", muscleGroup: "Legs",
+    slots: ["squat"], equipment: "none", minLevel: 1, compound: false,
+    unilateral: false, art: "squat-bodyweight",
+    steps: [
+      "Stand with your back against a wall and walk your feet out.",
+      "Slide down until your knees are bent about 90 degrees.",
+      "Hold that position and breathe."
+    ],
+    tips: ["Keep your knees over your ankles, not past your toes."],
+    mistakes: ["Resting your hands on your thighs."]
+  },
+
+  // ===== hamstrings and glutes, bending at the hips =====
+  {
+    id: "db-rdl", name: "Dumbbell Romanian Deadlift", muscleGroup: "Hamstrings",
+    slots: ["hinge"], equipment: "dumbbell", minLevel: 1, compound: true,
+    unilateral: false, art: "hinge-barbell",
+    steps: [
+      "Stand tall with a dumbbell in each hand in front of your thighs.",
+      "Keep your legs almost straight and push your hips back.",
+      "Lower the weights down your legs, then squeeze your bottom to stand up."
+    ],
+    tips: ["Keep your back flat.", "You should feel a stretch at the back of your legs."],
+    mistakes: ["Bending your knees too much so it becomes a squat."]
+  },
+  {
+    id: "romanian-deadlift", name: "Romanian Deadlift", muscleGroup: "Hamstrings",
+    slots: ["hinge"], equipment: "gym", minLevel: 2, compound: true,
+    unilateral: false, art: "hinge-barbell",
+    steps: [
+      "Stand with the bar in your hands in front of your thighs.",
+      "Keep your legs almost straight and push your hips back.",
+      "Lower the bar down your legs, then squeeze your bottom to stand up."
+    ],
+    tips: ["Keep the bar close to your legs the whole way."],
+    mistakes: ["Rounding your lower back."]
+  },
+  {
+    id: "deadlift", name: "Barbell Deadlift", muscleGroup: "Hamstrings",
+    slots: ["hinge"], equipment: "gym", minLevel: 3, compound: true,
+    unilateral: false, art: "hinge-barbell",
+    caution: "Learn this one with a coach or an experienced friend first.",
+    steps: [
+      "Stand with the bar over the middle of your feet.",
+      "Bend down and grip the bar just outside your legs, back flat.",
+      "Push the floor away and stand up, keeping the bar close to your legs."
+    ],
+    tips: ["Keep your back flat and your chest up.", "Do not jerk the bar off the floor."],
+    mistakes: ["Rounding your back.", "Starting with a weight that is too heavy."]
+  },
+  {
+    id: "single-leg-rdl", name: "Single-Leg Dumbbell RDL", muscleGroup: "Hamstrings",
+    slots: ["hinge"], equipment: "dumbbell", minLevel: 2, compound: true,
+    unilateral: true, art: "hinge-barbell",
+    steps: [
+      "Stand on one leg holding a dumbbell in the opposite hand.",
+      "Push your hips back and lower the dumbbell towards the floor.",
+      "Stand back up. Finish your reps, then swap sides."
+    ],
+    tips: ["Keep your hips level, not twisting.", "Touch a wall with your free hand for balance."],
+    mistakes: ["Letting the hip of the free leg drop."]
+  },
+  {
+    id: "good-morning", name: "Good Morning", muscleGroup: "Hamstrings",
+    slots: ["hinge"], equipment: "gym", minLevel: 3, compound: true,
+    unilateral: false, art: "hinge-barbell",
+    caution: "Start very light. This one loads your lower back.",
+    steps: [
+      "Rest a light bar on your upper back, like a squat.",
+      "Keep your legs slightly bent and push your hips back.",
+      "Lean forward until your chest is almost flat, then stand up."
+    ],
+    tips: ["Keep your back flat the whole time.", "Start with just the empty bar."],
+    mistakes: ["Using too much weight.", "Rounding your back."]
+  },
+  {
+    id: "leg-curl", name: "Lying Leg Curl", muscleGroup: "Hamstrings",
+    slots: ["hinge"], equipment: "gym", minLevel: 1, compound: false,
+    unilateral: false, art: "hinge-bodyweight",
+    steps: [
+      "Lie face down on the machine with the pad behind your ankles.",
+      "Curl your heels up towards your bottom.",
+      "Lower slowly."
+    ],
+    tips: ["Keep your hips down on the bench."],
+    mistakes: ["Lifting your hips to help the weight up."]
+  },
+  {
+    id: "glute-bridge", name: "Glute Bridge", muscleGroup: "Glutes",
+    slots: ["hinge"], equipment: "none", minLevel: 1, compound: true,
+    unilateral: false, art: "hinge-bodyweight",
+    steps: [
+      "Lie on your back with your knees bent and your feet flat on the floor.",
+      "Push through your heels and lift your hips off the floor.",
+      "Squeeze your bottom at the top, then lower slowly."
+    ],
+    tips: ["Push your hips up, not your lower back.", "Do it on one leg to make it harder."],
+    mistakes: ["Arching your lower back instead of using your bottom."]
+  },
+  {
+    id: "superman", name: "Superman", muscleGroup: "Back",
+    slots: ["hinge"], equipment: "none", minLevel: 1, compound: true,
+    unilateral: false, art: "hinge-bodyweight",
+    steps: [
+      "Lie face down with your arms stretched out in front of you.",
+      "Lift your arms, chest and legs off the floor at the same time.",
+      "Hold for a second, then lower everything slowly."
+    ],
+    tips: ["Keep your neck relaxed and look at the floor.", "Do not force it. A small lift is enough."],
+    mistakes: ["Jerking up too fast."]
+  },
+
+  // ===== lunges, one leg at a time =====
+  {
+    id: "walking-lunge", name: "Walking Lunge", muscleGroup: "Legs",
+    slots: ["lunge"], equipment: "none", minLevel: 1, compound: true,
+    unilateral: true, art: "lunge",
+    steps: [
+      "Stand tall with your hands on your hips or a dumbbell in each hand.",
+      "Step forward and lower until both knees are bent about 90 degrees.",
+      "Push off the front foot and step through with the other leg."
+    ],
+    tips: ["Keep your chest up.", "Take a big enough step so your knee stays over your ankle."],
+    mistakes: ["Letting the front knee travel far past the toes."]
+  },
+  {
+    id: "reverse-lunge", name: "Reverse Lunge", muscleGroup: "Legs",
+    slots: ["lunge"], equipment: "none", minLevel: 1, compound: true,
+    unilateral: true, art: "lunge",
+    steps: [
+      "Stand tall with your feet hip width apart.",
+      "Step one foot backwards and lower until both knees are bent about 90 degrees.",
+      "Push through the front foot to stand back up."
+    ],
+    tips: ["Stepping back is easier on the knees than stepping forward."],
+    mistakes: ["Leaning forward as you step back."]
+  },
+  {
+    id: "bulgarian-split-squat", name: "Bulgarian Split Squat", muscleGroup: "Legs",
+    slots: ["lunge"], equipment: "none", minLevel: 2, compound: true,
+    unilateral: true, art: "lunge",
+    steps: [
+      "Stand about one big step in front of a bench and put the top of one foot on it.",
+      "Lower yourself straight down until your front knee is bent about 90 degrees.",
+      "Push back up through the front foot. Finish your reps, then swap legs."
+    ],
+    tips: ["Hold something for balance while you learn.", "Keep most of your weight on the front foot."],
+    mistakes: ["Standing too close to the bench."]
+  },
+  {
+    id: "step-up", name: "Step-Up", muscleGroup: "Legs",
+    slots: ["lunge"], equipment: "none", minLevel: 1, compound: true,
+    unilateral: true, art: "lunge",
+    steps: [
+      "Stand in front of a bench or a sturdy step.",
+      "Put one whole foot on the step and push up through that leg.",
+      "Step back down slowly. Finish your reps, then swap legs."
+    ],
+    tips: ["Do not push off the bottom leg.", "Use a lower step if you wobble."],
+    mistakes: ["Bouncing off the back foot."]
+  },
+
+  // ===== calves =====
+  {
+    id: "standing-calf-raise", name: "Standing Calf Raise", muscleGroup: "Calves",
+    slots: ["calves"], equipment: "gym", minLevel: 1, compound: false,
+    unilateral: false, art: "calf-raise",
+    steps: [
+      "Stand on the machine with the balls of your feet on the platform.",
+      "Push up as high as you can onto your toes.",
+      "Lower your heels slowly until you feel a stretch."
+    ],
+    tips: ["Pause for a second at the top.", "Go all the way up and all the way down."],
+    mistakes: ["Bouncing up and down quickly."]
+  },
+  {
+    id: "db-calf-raise", name: "Dumbbell Calf Raise", muscleGroup: "Calves",
+    slots: ["calves"], equipment: "dumbbell", minLevel: 1, compound: false,
+    unilateral: false, art: "calf-raise",
+    steps: [
+      "Hold a dumbbell in each hand and stand with the balls of your feet on a step.",
+      "Push up as high as you can onto your toes.",
+      "Lower your heels slowly below the step."
+    ],
+    tips: ["Hold something with your free hand to stay steady."],
+    mistakes: ["Going too fast to feel the stretch."]
+  },
+  {
+    id: "bodyweight-calf-raise", name: "Calf Raise", muscleGroup: "Calves",
+    slots: ["calves"], equipment: "none", minLevel: 1, compound: false,
+    unilateral: false, art: "calf-raise",
+    steps: [
+      "Stand with the balls of your feet on the edge of a step.",
+      "Push up as high as you can onto your toes.",
+      "Lower your heels slowly below the step."
+    ],
+    tips: ["Hold a wall or a rail with one hand.", "Do one leg at a time to make it harder."],
+    mistakes: ["Only moving a little bit."]
+  },
+
+  // ===== the middle of the body =====
+  {
+    id: "plank", name: "Plank", muscleGroup: "Core",
+    slots: ["core"], equipment: "none", minLevel: 1, compound: false,
+    unilateral: false, art: "plank-core",
+    steps: [
+      "Lie face down, then lift up onto your forearms and your toes.",
+      "Make a straight line from your head to your heels.",
+      "Hold and breathe. Squeeze your tummy and your bottom."
+    ],
+    tips: ["Hold for time, not for reps.", "Stop when your hips start to drop."],
+    mistakes: ["Letting your hips sag or stick up."]
+  },
+  {
+    id: "dead-bug", name: "Dead Bug", muscleGroup: "Core",
+    slots: ["core"], equipment: "none", minLevel: 1, compound: false,
+    unilateral: true, art: "plank-core",
+    steps: [
+      "Lie on your back with your arms straight up and your knees bent over your hips.",
+      "Slowly lower one arm and the opposite leg towards the floor.",
+      "Bring them back and swap sides. That is one rep."
+    ],
+    tips: ["Keep your lower back flat on the floor the whole time."],
+    mistakes: ["Letting your back arch off the floor."]
+  },
+  {
+    id: "bird-dog", name: "Bird Dog", muscleGroup: "Core",
+    slots: ["core"], equipment: "none", minLevel: 1, compound: false,
+    unilateral: true, art: "plank-core",
+    steps: [
+      "Kneel on all fours with a flat back.",
+      "Stretch one arm forward and the opposite leg back at the same time.",
+      "Hold for a second, come back, then swap sides."
+    ],
+    tips: ["Keep your hips level, like you are balancing a cup on your back."],
+    mistakes: ["Lifting the leg too high and twisting your hips."]
+  },
+  {
+    id: "side-plank", name: "Side Plank", muscleGroup: "Core",
+    slots: ["core"], equipment: "none", minLevel: 2, compound: false,
+    unilateral: true, art: "plank-core",
+    steps: [
+      "Lie on one side and lift up onto your forearm and the side of your foot.",
+      "Make a straight line from head to heels.",
+      "Hold, then swap sides."
+    ],
+    tips: ["Drop to your knee if it is too hard."],
+    mistakes: ["Letting your hips drop towards the floor."]
+  },
+  {
+    id: "bicycle-crunch", name: "Bicycle Crunch", muscleGroup: "Core",
+    slots: ["core"], equipment: "none", minLevel: 1, compound: false,
+    unilateral: true, art: "crunch-core",
+    steps: [
+      "Lie on your back with your hands lightly behind your head.",
+      "Bring one elbow towards the opposite knee while the other leg stretches out.",
+      "Swap sides in a slow pedalling motion."
+    ],
+    tips: ["Slow is better than fast.", "Do not pull on your neck."],
+    mistakes: ["Yanking your head with your hands."]
+  },
+  {
+    id: "hanging-leg-raise", name: "Hanging Leg Raise", muscleGroup: "Core",
+    slots: ["core"], equipment: "gym", minLevel: 3, compound: false,
+    unilateral: false, art: "crunch-core",
+    steps: [
+      "Hang from a bar with straight arms.",
+      "Lift your knees up towards your chest.",
+      "Lower them slowly without swinging."
+    ],
+    tips: ["Bend your knees to make it easier.", "Do not swing."],
+    mistakes: ["Using momentum to swing your legs up."]
+  },
+  {
+    id: "cable-crunch", name: "Cable Crunch", muscleGroup: "Core",
+    slots: ["core"], equipment: "gym", minLevel: 2, compound: false,
+    unilateral: false, art: "crunch-core",
+    steps: [
+      "Kneel in front of a high cable holding the rope behind your head.",
+      "Curl your ribs down towards your hips.",
+      "Come back up slowly."
+    ],
+    tips: ["Move from your tummy, not your arms."],
+    mistakes: ["Pulling with your arms and hips."]
+  },
+
+  // ===== cardio to finish a session =====
+  {
+    id: "mountain-climber", name: "Mountain Climbers", muscleGroup: "Cardio",
+    slots: ["conditioning"], equipment: "none", minLevel: 1, compound: true,
+    unilateral: false, art: "plank-core",
+    steps: [
+      "Start in a push-up position with your arms straight.",
+      "Bring one knee towards your chest, then quickly swap legs.",
+      "Keep going at a steady pace."
+    ],
+    tips: ["Keep your hips low and steady.", "Go at a pace you can hold."],
+    mistakes: ["Letting your hips bounce up and down."]
+  },
+  {
+    id: "high-knees", name: "High Knees", muscleGroup: "Cardio",
+    slots: ["conditioning"], equipment: "none", minLevel: 1, compound: true,
+    unilateral: false, art: "calf-raise",
+    steps: [
+      "Stand tall with your feet hip width apart.",
+      "Run on the spot, lifting each knee up to hip height.",
+      "Keep going at a pace you can hold."
+    ],
+    tips: ["Pump your arms as you go.", "Land softly on the balls of your feet."],
+    mistakes: ["Leaning back.", "Going so fast you lose your rhythm."]
+  },
+  {
+    id: "burpee", name: "Burpee", muscleGroup: "Cardio",
+    slots: ["conditioning"], equipment: "none", minLevel: 2, compound: true,
+    unilateral: false, art: "push-up",
+    steps: [
+      "Stand, then squat down and put your hands on the floor.",
+      "Jump or step your feet back into a push-up position.",
+      "Bring your feet back in and stand up, jumping if you like."
+    ],
+    tips: ["Step instead of jumping to make it easier."],
+    mistakes: ["Letting your back sag in the push-up part."]
+  },
+  {
+    id: "jump-rope", name: "Jump Rope", muscleGroup: "Cardio",
+    slots: ["conditioning"], equipment: "none", minLevel: 1, compound: true,
+    unilateral: false, art: "calf-raise",
+    steps: [
+      "Hold the handles at hip height with your elbows close to your body.",
+      "Turn the rope with your wrists, not your arms.",
+      "Jump just an inch off the floor and land softly."
+    ],
+    tips: ["No rope? Pretend, and keep the same rhythm."],
+    mistakes: ["Jumping too high."]
+  },
+  {
+    id: "rowing-machine", name: "Rowing Machine", muscleGroup: "Cardio",
+    slots: ["conditioning"], equipment: "gym", minLevel: 1, compound: true,
+    unilateral: false, art: "row-horizontal",
+    steps: [
+      "Sit tall, strap your feet in, and hold the handle with straight arms.",
+      "Push with your legs first, then lean back a little, then pull the handle to your ribs.",
+      "Reverse the order on the way back: arms, then body, then legs."
+    ],
+    tips: ["Legs, body, arms. Then arms, body, legs.", "Keep a steady pace."],
+    mistakes: ["Pulling with your arms before your legs."]
+  },
+  {
+    id: "bike-intervals", name: "Bike Intervals", muscleGroup: "Cardio",
+    slots: ["conditioning"], equipment: "gym", minLevel: 1, compound: true,
+    unilateral: false, art: "calf-raise",
+    steps: [
+      "Warm up on the bike for 3 minutes at an easy pace.",
+      "Go hard for 30 seconds, then easy for 90 seconds.",
+      "Repeat that 6 times, then cool down for 2 minutes."
+    ],
+    tips: ["Hard means you cannot talk. Easy means you can."],
+    mistakes: ["Going hard for too long at the start."]
   }
 ];
