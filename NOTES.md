@@ -1,7 +1,6 @@
 # Notes
 
-- What: Day 1 landing page for the "Breakthrough Author Live" 4-week book challenge.
-- Where: the folder `landing-page/` (index.html, style.css, script.js, hassan.png).
-- Done: all 11 sections, plus the top bar with a menu button. Name is Hassan Siddiqui, his photo is in About, and the colours and spacing match the sample.
-- Colours: dark navy `#1e263f`, cream `#f7f6f0`, gold `#c0a955`. Sections go dark, light, dark, light.
-- Next: Hassan looks at the live page and says what to change. Later his own project goes in `my-project/`.
+- What: Hassan's own project. Just starting, nothing built yet.
+- Where: the folder `my-project/`. It is empty for now.
+- Done: nothing yet. The Day 1 landing page is finished and still live at https://aishift-test.github.io/it2-s003/landing-page/
+- Next: decide what to build, then make `my-project/index.html` so the new project gets its own link.
