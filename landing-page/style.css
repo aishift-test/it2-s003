@@ -63,7 +63,7 @@ h1, h2, h3 {
   line-height: 1.2;
 }
 
-h1 { font-size: 20px; margin: 0 0 12px; text-align: center; }
+h1 { font-size: 18px; margin: 0 0 8px; text-align: center; }
 h2 { font-size: 21px; margin: 0 0 18px; text-align: center; }
 h3 { font-size: 17px; margin: 0 0 7px; }
 
@@ -172,7 +172,7 @@ strong.gold { color: var(--gold); }
 
 /* ---------- 1. hero ---------- */
 
-.hero { background: var(--navy); padding: 14px 0 26px; }
+.hero { background: var(--navy); padding: 28px 0 26px; }
 
 .sub {
   font-size: 12px;
