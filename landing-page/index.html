@@ -9,10 +9,23 @@
 </head>
 <body>
 
-<header class="topbar">
+<header class="nav">
   <div class="wrap">
     <div class="logo">Breakthrough Author <em>Live</em></div>
+    <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span><span></span>
+    </button>
   </div>
+  <nav class="menu" id="menu">
+    <ul>
+      <li><a href="#familiar">Sound Familiar?</a></li>
+      <li><a href="#about">About Hassan</a></li>
+      <li><a href="#results">Real Results</a></li>
+      <li><a href="#weeks">What You Get</a></li>
+      <li><a href="#price">Price</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+  </nav>
 </header>
 
 <!-- ============ 1. HERO (dark) ============ -->
@@ -31,9 +44,7 @@
 
     <div class="trust">
       <div class="trust-logos">
-        <span>Forbes</span>
-        <span>Inc</span>
-        <span>Entrepreneur</span>
+        <span class="logos">Forbes Inc Entrepreneur</span>
         <span class="small">Hundreds of Trustpilot Reviews</span>
       </div>
       <p class="trust-note">108 Bestsellers Published</p>
@@ -42,7 +53,7 @@
 </section>
 
 <!-- ============ 2. SOUND FAMILIAR (light) ============ -->
-<section class="section section--light">
+<section class="section section--light" id="familiar">
   <div class="wrap">
     <h2>Sound Familiar?</h2>
 
@@ -62,7 +73,7 @@
 </section>
 
 <!-- ============ 3. ABOUT (dark) ============ -->
-<section class="section">
+<section class="section" id="about">
   <div class="wrap">
     <img class="photo" src="hassan.png" alt="Hassan Siddiqui">
 
@@ -90,7 +101,7 @@
 </section>
 
 <!-- ============ 4. CASE STUDIES (light) ============ -->
-<section class="section section--light">
+<section class="section section--light" id="results">
   <div class="wrap">
     <h2>Real Coaches. Real Results.</h2>
 
@@ -172,7 +183,7 @@
 </section>
 
 <!-- ============ 6. WEEK BY WEEK (light) ============ -->
-<section class="section section--light">
+<section class="section section--light" id="weeks">
   <div class="wrap">
     <h2>Here's Exactly What Happens Inside the 4-Week Challenge</h2>
 
@@ -397,7 +408,7 @@
 </section>
 
 <!-- ============ 10. FAQ (light) ============ -->
-<section class="section section--light">
+<section class="section section--light" id="faq">
   <div class="wrap">
     <h2>Questions You Might Have</h2>
 
