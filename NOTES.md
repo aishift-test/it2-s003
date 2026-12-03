@@ -1,6 +1,7 @@
 # Notes
 
-- What: Hassan's own project. Just starting, nothing built yet.
-- Where: the folder `my-project/`. It is empty for now.
-- Done: nothing yet. The Day 1 landing page is finished and still live at https://aishift-test.github.io/it2-s003/landing-page/
-- Next: decide what to build, then make `my-project/index.html` so the new project gets its own link.
+- What: Hassan's own project - a gym workout planner. You type your height, weight, age, goal and gym, and it builds a week of workouts for you and teaches every exercise.
+- Where: the folder `my-project/` (index.html, style.css, script.js, exercises.js).
+- Done: step 1 of 4. The form is built and looks right, and the buttons move between the three screens.
+- Next: step 2 of 4 - the real numbers: BMI, daily calories, protein and water.
+- The Day 1 landing page is finished and still live at https://aishift-test.github.io/it2-s003/landing-page/
