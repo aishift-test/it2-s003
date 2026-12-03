@@ -82,12 +82,12 @@ strong.gold { color: var(--gold); }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 48px;
+  height: 51px;
 }
 
 .logo {
   font-family: var(--serif);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--on-dark);
 }
@@ -172,11 +172,11 @@ strong.gold { color: var(--gold); }
 
 /* ---------- 1. hero ---------- */
 
-.hero { background: var(--navy); padding: 20px 0 22px; }
+.hero { background: var(--navy); padding: 14px 0 26px; }
 
 .sub {
-  font-size: 13px;
-  line-height: 1.7;
+  font-size: 12px;
+  line-height: 2;
   color: var(--muted-dark);
   text-align: center;
   margin: 0 0 24px;
@@ -215,7 +215,7 @@ strong.gold { color: var(--gold); }
 
 .video-note { font-size: 13px; color: #cfd3dd; }
 
-.trust { margin-top: 24px; text-align: center; }
+.trust { margin-top: 65px; text-align: center; }
 
 .trust-logos {
   display: flex;
@@ -223,7 +223,7 @@ strong.gold { color: var(--gold); }
   justify-content: center;
   align-items: baseline;
   gap: 6px 7px;
-  margin-bottom: 6px;
+  margin-bottom: 13px;
 }
 
 .trust-logos span.logos {
