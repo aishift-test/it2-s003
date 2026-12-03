@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gym Plan Builder - a weekly workout plan made for you</title>
+  <meta name="description" content="Answer a few questions and get a weekly gym plan built for your body, your goal and your gym. Free, and it teaches you how to do every exercise.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <div class="logo">Gym Plan <em>Builder</em></div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============================================================
+       SCREEN 1 - the form
+       ============================================================ -->
+  <section class="screen" id="screen-form">
+    <div class="wrap">
+
+      <h1>Build your gym plan</h1>
+      <p class="sub">
+        Answer these questions and you get a week of workouts made for your body,
+        your goal and your gym. It also teaches you how to do every move.
+      </p>
+
+      <form id="plan-form" novalidate>
+
+        <!-- ---------- about you ---------- -->
+        <fieldset class="box">
+          <legend>About you</legend>
+
+          <div class="field">
+            <label for="name">Your name <span class="opt">(optional)</span></label>
+            <input type="text" id="name" autocomplete="name" placeholder="Hassan">
+          </div>
+
+          <div class="field">
+            <span class="label">Units</span>
+            <div class="choice">
+              <label class="chip">
+                <input type="radio" name="units" value="metric" checked>
+                <span>cm / kg</span>
+              </label>
+              <label class="chip">
+                <input type="radio" name="units" value="imperial">
+                <span>ft / lb</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field" id="height-metric">
+            <label for="height-cm">Height (cm)</label>
+            <input type="number" id="height-cm" inputmode="decimal" min="120" max="230" step="1" placeholder="175">
+          </div>
+
+          <div class="field hidden" id="height-imperial">
+            <span class="label">Height</span>
+            <div class="row">
+              <input type="number" id="height-ft" inputmode="numeric" min="4" max="7" step="1" placeholder="5" aria-label="Feet">
+              <span class="unit">ft</span>
+              <input type="number" id="height-in" inputmode="numeric" min="0" max="11" step="1" placeholder="9" aria-label="Inches">
+              <span class="unit">in</span>
+            </div>
+          </div>
+
+          <div class="field" id="weight-metric">
+            <label for="weight-kg">Weight (kg)</label>
+            <input type="number" id="weight-kg" inputmode="decimal" min="35" max="250" step="0.5" placeholder="80">
+          </div>
+
+          <div class="field hidden" id="weight-imperial">
+            <label for="weight-lb">Weight (lb)</label>
+            <input type="number" id="weight-lb" inputmode="decimal" min="80" max="550" step="1" placeholder="176">
+          </div>
+
+          <div class="field">
+            <label for="age">Age</label>
+            <input type="number" id="age" inputmode="numeric" min="16" max="90" step="1" placeholder="30">
+          </div>
+
+          <div class="field">
+            <label for="sex">Sex</label>
+            <select id="sex">
+              <option value="">Please pick one</option>
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+            <p class="hint">
+              The calorie formula only has these two options. Pick the one closest
+              to your body.
+            </p>
+          </div>
+        </fieldset>
+
+        <!-- ---------- what you want ---------- -->
+        <fieldset class="box">
+          <legend>What you want</legend>
+
+          <div class="field">
+            <label for="goal">Your goal</label>
+            <select id="goal">
+              <option value="muscle" selected>Build muscle</option>
+              <option value="fat">Lose fat</option>
+              <option value="strength">Get stronger</option>
+              <option value="general">General fitness</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="experience">How long have you trained?</label>
+            <select id="experience">
+              <option value="1">Beginner - new, or less than 6 months</option>
+              <option value="2" selected>Intermediate - 6 months to 2 years</option>
+              <option value="3">Advanced - more than 2 years</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="days">How many days a week can you train?</label>
+            <select id="days">
+              <option value="2">2 days</option>
+              <option value="3" selected>3 days</option>
+              <option value="4">4 days</option>
+              <option value="5">5 days</option>
+              <option value="6">6 days</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="length">How long is one workout?</label>
+            <select id="length">
+              <option value="30">About 30 minutes</option>
+              <option value="45" selected>About 45 minutes</option>
+              <option value="60">About 60 minutes</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="equipment">What can you use?</label>
+            <select id="equipment">
+              <option value="gym" selected>Full gym - barbells, machines, cables</option>
+              <option value="dumbbell">Dumbbells only</option>
+              <option value="none">Nothing - bodyweight only</option>
+            </select>
+          </div>
+        </fieldset>
+
+        <!-- ---------- body type ---------- -->
+        <fieldset class="box">
+          <legend>Your body type</legend>
+          <p class="hint">
+            This is a rough idea, not a science. It only nudges your calories and
+            your rest times a little. Pick the one that sounds most like you.
+          </p>
+
+          <div class="types">
+            <label class="type">
+              <input type="radio" name="bodytype" value="ecto">
+              <span class="type-body">
+                <strong>Ectomorph</strong>
+                <span class="type-desc">Naturally slim. You find it hard to gain weight.</span>
+              </span>
+            </label>
+            <label class="type">
+              <input type="radio" name="bodytype" value="meso" checked>
+              <span class="type-body">
+                <strong>Mesomorph</strong>
+                <span class="type-desc">Athletic build. You gain muscle fairly easily.</span>
+              </span>
+            </label>
+            <label class="type">
+              <input type="radio" name="bodytype" value="endo">
+              <span class="type-body">
+                <strong>Endomorph</strong>
+                <span class="type-desc">Wider build. You put on weight more easily.</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <!-- ---------- health ---------- -->
+        <fieldset class="box">
+          <legend>One last thing</legend>
+          <label class="check">
+            <input type="checkbox" id="medical">
+            <span>I have a medical condition or an injury.</span>
+          </label>
+          <p class="hint">
+            If you tick this, we still build your plan, but please ask a doctor or a
+            coach to check it before you start.
+          </p>
+        </fieldset>
+
+        <p class="error hidden" id="form-error"></p>
+
+        <button class="btn" type="submit">Build my plan</button>
+      </form>
+
+      <p class="note">General fitness information, not medical advice.</p>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCREEN 2 - the results
+       ============================================================ -->
+  <section class="screen hidden" id="screen-results">
+    <div class="wrap">
+      <button class="back" id="back-to-form" type="button">&larr; Change my details</button>
+      <div id="results-body"></div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SCREEN 3 - one exercise
+       ============================================================ -->
+  <section class="screen hidden" id="screen-guide">
+    <div class="wrap">
+      <button class="back" id="back-to-results" type="button">&larr; Back to my week</button>
+      <div id="guide-body"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Built by Hassan Siddiqui.</p>
+    <p>Your plan is saved only in this browser. Clearing your browser data erases it.</p>
+  </div>
+</footer>
+
+<script src="exercises.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,372 @@
+/* ============================================================
+   Gym Plan Builder
+   Same colours as the landing page, so the two look like family.
+     dark navy #1e263f   cream #f7f6f0   gold #c0a955
+   Built for phones first. One wider-screen block at the bottom.
+   ============================================================ */
+
+:root {
+  --navy:    #1e263f;
+  --navy-2:  #282f47;
+  --navy-3:  #2a324d;
+  --navy-4:  #232b45;
+  --line:    #333c5c;
+  --cream:   #f7f6f0;
+  --white:   #ffffff;
+
+  --gold:    #c0a955;
+  --gold-lt: #d2bb6a;
+  --gold-dk: #ab9541;
+
+  --on-dark:      #ffffff;
+  --on-dark-soft: #a8b0c4;
+  --on-light:     #1f2436;
+  --on-light-soft:#5c6273;
+  --muted-dark:   #7b8399;
+
+  --red:  #c0473f;
+  --green:#3f8f63;
+
+  --serif: Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--navy);
+  color: var(--on-dark-soft);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ---------- headings and small text ---------- */
+
+h1, h2, h3 {
+  font-family: var(--serif);
+  font-weight: 700;
+  color: var(--on-dark);
+  line-height: 1.25;
+}
+
+h1 { font-size: 26px; margin: 0 0 10px; }
+h2 { font-size: 21px; margin: 0 0 14px; }
+h3 { font-size: 17px; margin: 0 0 6px; }
+
+p { margin: 0 0 12px; }
+
+.sub {
+  font-size: 14px;
+  color: var(--muted-dark);
+  margin: 0 0 22px;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--muted-dark);
+  margin: 6px 0 0;
+}
+
+.note {
+  font-size: 12px;
+  color: var(--muted-dark);
+  text-align: center;
+  margin: 18px 0 0;
+}
+
+.opt { color: var(--muted-dark); font-weight: 400; }
+
+/* ---------- top bar ---------- */
+
+.nav {
+  background: var(--navy-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav .wrap {
+  display: flex;
+  align-items: center;
+  height: 52px;
+}
+
+.logo {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--on-dark);
+}
+
+.logo em { color: var(--gold); font-style: italic; }
+
+/* ---------- screens ---------- */
+
+.screen { padding: 24px 0 40px; }
+
+.hidden { display: none; }
+
+/* ---------- the form ---------- */
+
+.box {
+  border: 1px solid var(--line);
+  background: var(--navy-2);
+  border-radius: 12px;
+  padding: 18px 16px 6px;
+  margin: 0 0 16px;
+}
+
+.box legend {
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--gold);
+  padding: 0 8px;
+}
+
+.field { margin: 0 0 16px; }
+
+.field label,
+.field .label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--on-dark);
+  margin-bottom: 6px;
+}
+
+input[type="text"],
+input[type="number"],
+select {
+  width: 100%;
+  padding: 12px 13px;
+  font-family: var(--sans);
+  font-size: 16px;          /* 16px stops phones zooming in when you tap */
+  color: var(--on-dark);
+  background: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  outline: none;
+}
+
+input[type="text"]::placeholder,
+input[type="number"]::placeholder { color: #5e677f; }
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(192, 169, 85, .18);
+}
+
+input.bad, select.bad { border-color: var(--red); }
+
+select {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #7b8399 50%),
+                    linear-gradient(135deg, #7b8399 50%, transparent 50%);
+  background-position: right 16px top 21px, right 11px top 21px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 34px;
+}
+
+.row { display: flex; align-items: center; gap: 8px; }
+
+.row input { flex: 1 1 0; min-width: 0; }
+
+.row .unit {
+  font-size: 14px;
+  color: var(--muted-dark);
+  flex: 0 0 auto;
+}
+
+/* two small pills, like cm/kg and ft/lb */
+
+.choice { display: flex; gap: 8px; }
+
+.chip { position: relative; flex: 1 1 0; }
+
+.chip input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.chip span {
+  display: block;
+  padding: 11px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--on-dark-soft);
+  background: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.chip input:checked + span {
+  color: #2b2410;
+  background: linear-gradient(180deg, #cbb45f 0%, var(--gold) 45%, var(--gold-dk) 100%);
+  border-color: var(--gold-dk);
+}
+
+.chip input:focus-visible + span {
+  box-shadow: 0 0 0 3px rgba(192, 169, 85, .35);
+}
+
+/* the three body type cards */
+
+.types { margin: 0 0 16px; }
+
+.type { position: relative; display: block; margin-bottom: 9px; }
+
+.type input {
+  position: absolute;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+
+.type-body {
+  display: block;
+  padding: 13px 15px;
+  background: var(--navy);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.type-body strong {
+  display: block;
+  font-family: var(--serif);
+  font-size: 15px;
+  color: var(--on-dark);
+}
+
+.type-desc {
+  display: block;
+  font-size: 13px;
+  color: var(--muted-dark);
+  margin-top: 2px;
+}
+
+.type input:checked + .type-body {
+  border-color: var(--gold);
+  background: rgba(192, 169, 85, .10);
+}
+
+.type input:checked + .type-body strong { color: var(--gold); }
+
+.type input:focus-visible + .type-body {
+  box-shadow: 0 0 0 3px rgba(192, 169, 85, .35);
+}
+
+/* the medical checkbox */
+
+.check { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 8px; }
+
+.check input {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--gold);
+}
+
+.check span { font-size: 14px; color: var(--on-dark); }
+
+/* ---------- gold button ---------- */
+
+.btn {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  margin: 22px auto 0;
+  padding: 16px;
+  background: linear-gradient(180deg, #cbb45f 0%, var(--gold) 45%, var(--gold-dk) 100%);
+  color: #2b2410;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: .8px;
+  text-transform: uppercase;
+  text-align: center;
+  text-decoration: none;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.btn:hover { filter: brightness(1.05); }
+.btn:active { transform: translateY(1px); }
+
+/* the small "go back" button at the top of a screen */
+
+.back {
+  display: inline-block;
+  margin: 0 0 18px;
+  padding: 9px 14px;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--on-dark);
+  background: var(--navy-2);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.back:hover { border-color: var(--gold); color: var(--gold); }
+
+/* ---------- the red error line ---------- */
+
+.error {
+  margin: 0 0 4px;
+  padding: 12px 14px;
+  font-size: 14px;
+  color: #ffd9d6;
+  background: rgba(192, 71, 63, .22);
+  border: 1px solid rgba(192, 71, 63, .55);
+  border-radius: 8px;
+}
+
+/* ---------- footer ---------- */
+
+footer {
+  background: var(--navy-4);
+  border-top: 1px solid var(--line);
+  padding: 22px 0 28px;
+  text-align: center;
+}
+
+footer p {
+  font-size: 12px;
+  color: #5e677f;
+  margin: 0 0 6px;
+}
+
+/* ---------- wider screens ---------- */
+
+@media (min-width: 700px) {
+  body { font-size: 16px; }
+  h1 { font-size: 34px; }
+  h2 { font-size: 25px; }
+  .screen { padding: 36px 0 56px; }
+  .box { padding: 22px 22px 8px; }
+}
