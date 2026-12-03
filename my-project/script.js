@@ -504,7 +504,8 @@ function openGuide(id) {
   }
   html += '</ul>';
 
-  html += '<p class="tiny">This picture shows the movement, not your form. Your grip '
+  html += '<p class="tiny">Watch the picture move. It repeats, so you can see the '
+        + 'whole movement. It shows the movement, not your exact form. Your grip '
         + 'and your equipment may be different. If it hurts, and not just burns, stop.</p>';
 
   document.getElementById('guide-body').innerHTML = html;

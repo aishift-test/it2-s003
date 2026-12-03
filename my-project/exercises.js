@@ -147,20 +147,26 @@ var ART = {
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
     '<circle cx="100" cy="52" r="10"/>' +
     '<path d="M100 62 V100"/>' +
-    '<path d="M100 72 L82 48 M100 72 L118 48"/>' +
-    '<path d="M64 40 H136"/>' +
-    '<circle cx="64" cy="40" r="8"/><circle cx="136" cy="40" r="8"/>' +
     '<path d="M100 100 L88 122 M100 100 L112 122"/>' +
     '<path d="M72 126 H128"/>' +
+    '<g class="m m-up">' +
+    '<path d="M100 82 L82 48 M100 82 L118 48"/>' +
+    '<path d="M64 40 H136"/>' +
+    '<circle cx="64" cy="40" r="8"/><circle cx="136" cy="40" r="8"/>' +
+    '</g>' +
     '</svg>',
 
+  // push-up: the body lowers towards the floor, the arm and the
+  // floor stay still, so the hand never goes through the ground.
   "push-up":
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
+    '<path d="M40 118 H172"/>' +
+    '<path d="M80 70 L74 112"/>' +
+    '<g class="m m-down">' +
     '<circle cx="56" cy="72" r="10"/>' +
     '<path d="M66 78 L140 100"/>' +
-    '<path d="M78 82 L74 112"/>' +
     '<path d="M140 100 L146 116 M140 100 L136 116"/>' +
-    '<path d="M40 118 H172"/>' +
+    '</g>' +
     '</svg>',
 
   "row-horizontal":
@@ -168,27 +174,37 @@ var ART = {
     '<circle cx="72" cy="44" r="10"/>' +
     '<path d="M82 52 L118 74"/>' +
     '<path d="M118 74 L126 108 M118 74 L104 108"/>' +
-    '<path d="M96 62 L94 96"/>' +
+    '<g class="m m-up">' +
+    '<path d="M96 71 L94 96"/>' +
     '<path d="M66 98 H132"/>' +
     '<circle cx="66" cy="98" r="9"/><circle cx="132" cy="98" r="9"/>' +
+    '</g>' +
     '</svg>',
 
   "pulldown-vertical":
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
     '<circle cx="100" cy="50" r="10"/>' +
     '<path d="M100 60 V96"/>' +
-    '<path d="M100 68 L74 44 M100 68 L126 44"/>' +
-    '<path d="M56 34 H144"/>' +
     '<path d="M100 96 L82 118 M100 96 L118 118"/>' +
     '<path d="M62 122 H138"/>' +
+    '<g class="m m-down">' +
+    '<path d="M100 72 L74 44 M100 72 L126 44"/>' +
+    '<path d="M56 34 H144"/>' +
+    '</g>' +
     '</svg>',
 
+  // curl: the forearms turn up around the elbows and the bar
+  // rises with them. Both elbows are the turning points.
   "curl":
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
     '<circle cx="100" cy="22" r="10"/>' +
     '<path d="M100 32 V78"/>' +
-    '<path d="M100 44 L74 62 L88 44 M100 44 L126 62 L112 44"/>' +
-    '<path d="M84 44 H116"/>' +
+    '<path d="M100 46 L74 62 M100 46 L126 62"/>' +
+    '<g class="m m-lift"><path d="M84 90 H116"/></g>' +
+    '<g class="m m-curl" style="transform-origin:74px 62px">' +
+    '<path d="M74 62 L74 88"/></g>' +
+    '<g class="m m-curr" style="transform-origin:126px 62px">' +
+    '<path d="M126 62 L126 88"/></g>' +
     '<path d="M100 78 L88 104 L88 124 M100 78 L112 104 L112 124"/>' +
     '</svg>',
 
@@ -196,19 +212,29 @@ var ART = {
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
     '<circle cx="100" cy="22" r="10"/>' +
     '<path d="M100 32 V78"/>' +
-    '<path d="M100 44 L120 62 L120 92"/>' +
     '<path d="M100 44 L84 58"/>' +
+    '<path d="M100 44 L120 62"/>' +
     '<path d="M60 30 V96"/>' +
     '<path d="M100 78 L88 104 L88 124 M100 78 L112 104 L112 124"/>' +
+    '<g class="m m-tilt" style="transform-origin:120px 62px">' +
+    '<path d="M120 62 L120 92"/>' +
+    '</g>' +
     '</svg>',
 
+  // the next three: each arm turns around its own shoulder.
+  // The left arm goes one way, the right arm goes the other way.
   "raise-side":
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
     '<circle cx="100" cy="24" r="10"/>' +
     '<path d="M100 34 V80"/>' +
-    '<path d="M100 46 H52 M100 46 H148"/>' +
-    '<path d="M52 46 V60 M148 46 V60"/>' +
-    '<circle cx="52" cy="68" r="7"/><circle cx="148" cy="68" r="7"/>' +
+    '<g class="m m-tiltb" style="transform-origin:100px 46px">' +
+    '<path d="M100 46 H52"/><path d="M52 46 V60"/>' +
+    '<circle cx="52" cy="68" r="7"/>' +
+    '</g>' +
+    '<g class="m m-tilt" style="transform-origin:100px 46px">' +
+    '<path d="M100 46 H148"/><path d="M148 46 V60"/>' +
+    '<circle cx="148" cy="68" r="7"/>' +
+    '</g>' +
     '<path d="M100 80 L88 106 L88 126 M100 80 L112 106 L112 126"/>' +
     '</svg>',
 
@@ -217,8 +243,12 @@ var ART = {
     '<circle cx="78" cy="50" r="10"/>' +
     '<path d="M88 58 L120 78"/>' +
     '<path d="M120 78 L126 110 M120 78 L108 110"/>' +
-    '<path d="M100 66 L62 76 M100 66 L138 76"/>' +
-    '<circle cx="56" cy="78" r="7"/><circle cx="144" cy="78" r="7"/>' +
+    '<g class="m m-tiltb" style="transform-origin:100px 66px">' +
+    '<path d="M100 66 L62 76"/><circle cx="56" cy="78" r="7"/>' +
+    '</g>' +
+    '<g class="m m-tilt" style="transform-origin:100px 66px">' +
+    '<path d="M100 66 L138 76"/><circle cx="144" cy="78" r="7"/>' +
+    '</g>' +
     '</svg>',
 
   "fly-chest":
@@ -227,26 +257,36 @@ var ART = {
     '<path d="M44 104 V126 M156 104 V126"/>' +
     '<circle cx="66" cy="86" r="10"/>' +
     '<path d="M78 90 H146"/>' +
-    '<path d="M100 90 L64 62 M126 90 L162 62"/>' +
-    '<circle cx="60" cy="58" r="7"/><circle cx="166" cy="58" r="7"/>' +
+    '<g class="m m-tiltb" style="transform-origin:100px 90px">' +
+    '<path d="M100 90 L64 62"/><circle cx="60" cy="58" r="7"/>' +
+    '</g>' +
+    '<g class="m m-tilt" style="transform-origin:126px 90px">' +
+    '<path d="M126 90 L162 62"/><circle cx="166" cy="58" r="7"/>' +
+    '</g>' +
     '</svg>',
 
+  // plank: a hold, so the body only breathes a little
   "plank-core":
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
+    '<path d="M38 118 H176"/>' +
+    '<g class="m m-hold">' +
     '<circle cx="52" cy="70" r="10"/>' +
     '<path d="M62 76 L146 88"/>' +
     '<path d="M74 80 L70 112"/>' +
     '<path d="M146 88 L152 114 M146 88 L140 114"/>' +
-    '<path d="M38 118 H176"/>' +
+    '</g>' +
     '</svg>',
 
+  // crunch: the top half curls up around the hips, the legs stay
   "crunch-core":
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
     '<path d="M30 106 H170"/>' +
+    '<path d="M124 100 L150 92 L156 106"/>' +
+    '<g class="m m-tilt" style="transform-origin:124px 100px">' +
     '<circle cx="72" cy="72" r="10"/>' +
     '<path d="M82 78 L124 100"/>' +
     '<path d="M100 84 L92 62 M100 84 L112 66"/>' +
-    '<path d="M124 100 L150 92 L156 106"/>' +
+    '</g>' +
     '</svg>'
 
 };
