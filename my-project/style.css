@@ -506,6 +506,89 @@ select {
 
 .guide-art svg { width: 220px; height: 154px; }
 
+/* The drawing moves, so you can see how the movement goes.
+   A moving part is wrapped in <g class="m m-xxx">, and the
+   inline style says which point it turns around. */
+
+.guide-art g.m {
+  transform-box: view-box;
+  animation-duration: 2.4s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+.guide-art g.m-down  { animation-name: art-down; }   /* go down, come back */
+.guide-art g.m-up    { animation-name: art-up; }     /* go up, come back */
+.guide-art g.m-tilt  { animation-name: art-tilt; }   /* lean forward */
+.guide-art g.m-tiltb { animation-name: art-tiltb; }  /* lean back */
+.guide-art g.m-in    { animation-name: art-in; }     /* pull towards you */
+.guide-art g.m-out   { animation-name: art-out; }    /* push away */
+.guide-art g.m-hold  { animation-name: art-hold; }   /* small steady move */
+.guide-art g.m-squat { animation-name: art-squat; }  /* the legs bend down */
+.guide-art g.m-curl  { animation-name: art-curl; }   /* left arm curls up */
+.guide-art g.m-curr  { animation-name: art-curr; }   /* right arm curls up */
+.guide-art g.m-lift  { animation-name: art-lift; }   /* the bar follows */
+
+@keyframes art-squat {
+  0%, 100% { transform: scaleY(1); }
+  50%      { transform: scaleY(0.81); }
+}
+
+@keyframes art-down {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(10px); }
+}
+
+@keyframes art-up {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+@keyframes art-lift {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+
+@keyframes art-curl {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-45deg); }
+}
+
+@keyframes art-curr {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(45deg); }
+}
+
+@keyframes art-tilt {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(30deg); }
+}
+
+@keyframes art-tiltb {
+  0%, 100% { transform: rotate(0deg); }
+  50%      { transform: rotate(-30deg); }
+}
+
+@keyframes art-in {
+  0%, 100% { transform: translate(0, 0); }
+  50%      { transform: translate(16px, 0); }
+}
+
+@keyframes art-out {
+  0%, 100% { transform: translate(0, 0); }
+  50%      { transform: translate(-16px, 0); }
+}
+
+@keyframes art-hold {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-5px); }
+}
+
+/* if someone asks their phone not to move things, keep it still */
+@media (prefers-reduced-motion: reduce) {
+  .guide-art g.m { animation: none; }
+}
+
 #guide-body h2 { margin: 22px 0 10px; }
 
 .steps, .tips, .mistakes { margin: 0 0 4px; padding-left: 22px; }

@@ -19,82 +19,115 @@
 
 var ART = {
 
+  // squat: the legs bend down towards the feet, and the body
+  // drops with them. Both hip ends land on the same spot.
   "squat-barbell":
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
+    '<g class="m m-squat" style="transform-origin:84px 122px">' +
+    '<path d="M100 70 L82 94 L84 122"/></g>' +
+    '<g class="m m-squat" style="transform-origin:116px 122px">' +
+    '<path d="M100 70 L118 94 L116 122"/></g>' +
+    '<g class="m m-down">' +
     '<circle cx="100" cy="22" r="10"/>' +
     '<path d="M100 32 V70"/>' +
     '<path d="M100 42 L82 47 M100 42 L118 47"/>' +
     '<path d="M66 47 H134"/>' +
     '<circle cx="66" cy="47" r="8"/><circle cx="134" cy="47" r="8"/>' +
-    '<path d="M100 70 L82 94 L84 122 M100 70 L118 94 L116 122"/>' +
+    '</g>' +
     '</svg>',
 
   "squat-bodyweight":
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
+    '<path d="M58 124 H142"/>' +
+    '<g class="m m-squat" style="transform-origin:84px 122px">' +
+    '<path d="M100 70 L80 94 L84 122"/></g>' +
+    '<g class="m m-squat" style="transform-origin:116px 122px">' +
+    '<path d="M100 70 L120 94 L116 122"/></g>' +
+    '<g class="m m-down">' +
     '<circle cx="100" cy="22" r="10"/>' +
     '<path d="M100 32 V70"/>' +
     '<path d="M100 44 H132"/>' +
-    '<path d="M100 70 L80 94 L84 122 M100 70 L120 94 L116 122"/>' +
-    '<path d="M58 124 H142"/>' +
+    '</g>' +
     '</svg>',
 
+  // hinge: the top half turns around the hip, so the body stands
+  // up and bends over again. The legs and the floor stay put.
   "hinge-barbell":
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
+    '<path d="M52 118 H150"/>' +
+    '<path d="M120 74 L126 108 M120 74 L108 108"/>' +
+    '<g class="m m-tilt" style="transform-origin:120px 74px">' +
     '<circle cx="76" cy="46" r="10"/>' +
     '<path d="M84 54 L120 74"/>' +
-    '<path d="M120 74 L126 108 M120 74 L108 108"/>' +
     '<path d="M92 60 L92 108"/>' +
     '<path d="M74 112 H132"/>' +
     '<circle cx="74" cy="112" r="9"/><circle cx="132" cy="112" r="9"/>' +
-    '<path d="M52 118 H150"/>' +
+    '</g>' +
     '</svg>',
 
   "hinge-bodyweight":
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
+    '<path d="M34 122 H166"/>' +
+    '<path d="M108 100 L134 74 L140 100"/>' +
+    '<g class="m m-tilt" style="transform-origin:108px 100px">' +
     '<circle cx="52" cy="96" r="10"/>' +
     '<path d="M62 100 H108"/>' +
-    '<path d="M108 100 L134 74 L140 100"/>' +
     '<path d="M62 100 L84 118 M62 100 L84 104"/>' +
-    '<path d="M34 122 H166"/>' +
+    '</g>' +
     '</svg>',
 
   "lunge":
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
+    '<path d="M52 122 H154"/>' +
+    '<g class="m m-squat" style="transform-origin:74px 120px">' +
+    '<path d="M100 72 L74 92 L74 120"/></g>' +
+    '<g class="m m-squat" style="transform-origin:138px 120px">' +
+    '<path d="M100 72 L132 96 L138 120"/></g>' +
+    '<g class="m m-down">' +
     '<circle cx="100" cy="22" r="10"/>' +
     '<path d="M100 32 V72"/>' +
     '<path d="M100 44 L78 60 M100 44 L122 60"/>' +
-    '<path d="M100 72 L74 92 L74 120 M100 72 L132 96 L138 120"/>' +
-    '<path d="M52 122 H154"/>' +
+    '</g>' +
     '</svg>',
 
   "hip-thrust":
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
     '<path d="M40 60 H86 V112"/>' +
+    '<path d="M70 118 H150"/>' +
     '<circle cx="132" cy="70" r="10"/>' +
+    '<g class="m m-tilt" style="transform-origin:126px 78px">' +
     '<path d="M126 78 L96 92"/>' +
     '<path d="M96 92 L74 96 M96 92 L92 116"/>' +
-    '<path d="M70 118 H150"/>' +
+    '</g>' +
     '</svg>',
 
+  // calf raise: the whole body lifts up on the toes, floor stays put
   "calf-raise":
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
+    '<path d="M84 124 H126"/>' +
+    '<g class="m m-up">' +
     '<circle cx="100" cy="20" r="10"/>' +
     '<path d="M100 30 V74"/>' +
     '<path d="M100 42 L76 58 M100 42 L124 58"/>' +
     '<path d="M100 74 L92 108 L94 120 M100 74 L110 108 L112 120"/>' +
-    '<path d="M84 124 H126"/>' +
     '<path d="M64 112 H136"/>' +
+    '</g>' +
     '</svg>',
 
+  // press: the arms and the bar push away and come back.
+  // The arm starts a little below the shoulder, so it stays
+  // joined to the body at the top of the move.
   "press-flat":
     '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
     '<path d="M28 104 H172"/>' +
     '<path d="M44 104 V126 M156 104 V126"/>' +
     '<circle cx="66" cy="86" r="10"/>' +
     '<path d="M78 90 H146"/>' +
-    '<path d="M96 90 V58 M126 90 V58"/>' +
+    '<g class="m m-up">' +
+    '<path d="M96 100 V58 M126 100 V58"/>' +
     '<path d="M62 54 H152"/>' +
     '<circle cx="62" cy="54" r="8"/><circle cx="152" cy="54" r="8"/>' +
+    '</g>' +
     '</svg>',
 
   "press-incline":
@@ -103,9 +136,11 @@ var ART = {
     '<path d="M96 44 H150"/>' +
     '<circle cx="88" cy="58" r="10"/>' +
     '<path d="M96 66 L138 96"/>' +
-    '<path d="M112 74 L108 40 M132 88 L128 54"/>' +
+    '<g class="m m-up">' +
+    '<path d="M113 84 L108 40 M133 98 L128 54"/>' +
     '<path d="M92 34 H150"/>' +
     '<circle cx="92" cy="34" r="8"/><circle cx="150" cy="34" r="8"/>' +
+    '</g>' +
     '</svg>',
 
   "press-overhead":
