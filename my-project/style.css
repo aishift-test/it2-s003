@@ -535,7 +535,8 @@ footer p {
 
 @media print {
   body { background: #fff; color: #000; font-size: 12px; }
-  .nav, footer, .back, .btn, .btn2, .done, .actions { display: none !important; }
+  .nav, footer, .back, .btn, .btn2, .done, .actions,
+  .screen-only { display: none !important; }
   #screen-form, #screen-guide { display: none !important; }
   .screen { padding: 0; }
   .wrap { max-width: none; padding: 0; }

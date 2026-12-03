@@ -450,13 +450,13 @@ function renderWeek() {
     html += '</div>';
   }
 
-  html += '<p class="tiny">Tap any exercise to see how to do it.</p>';
+  html += '<p class="tiny screen-only">Tap any exercise to see how to do it.</p>';
   html += '<div class="actions">';
   html += '<button class="btn2" id="print-btn" type="button">Print my plan</button>';
   html += '<button class="btn2" id="download-btn" type="button">Download my plan</button>';
   html += '</div>';
-  html += '<p class="tiny">Your ticks are saved only in this browser. Clearing your '
-        + 'browser data erases them.</p>';
+  html += '<p class="tiny screen-only">Your ticks are saved only in this browser. '
+        + 'Clearing your browser data erases them.</p>';
 
   return html;
 }
