@@ -129,14 +129,27 @@ p { margin: 0 0 12px; }
 
 .glow {
   position: absolute;
-  top: -140px;
-  left: -40px;
-  right: -40px;
-  height: 430px;
+  top: -170px;
+  left: -60px;
+  right: -60px;
+  height: 520px;
   pointer-events: none;
   background:
-    radial-gradient(58% 52% at 22% 42%, rgba(91, 192, 190, .20), transparent 70%),
-    radial-gradient(52% 48% at 86% 30%, rgba(58, 80, 107, .65), transparent 72%);
+    radial-gradient(46% 40% at 16% 44%, rgba(91, 192, 190, .34), transparent 72%),
+    radial-gradient(40% 36% at 84% 26%, rgba(91, 192, 190, .16), transparent 74%),
+    radial-gradient(70% 60% at 50% 12%, rgba(58, 80, 107, .60), transparent 76%);
+}
+
+/* a thin teal line along the very top, under the bar */
+.glow::before {
+  content: "";
+  position: absolute;
+  top: 170px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg,
+    transparent, rgba(91, 192, 190, .45), transparent);
 }
 
 /* ---------- the hero ---------- */
@@ -587,28 +600,100 @@ select {
 
 /* ---------- the week ---------- */
 
-.week-title { margin: 26px 0 14px; }
+.week-head { margin: 28px 0 10px; }
+
+.week-title { margin: 0; }
+
+.progress { font-size: 13px; font-weight: 600; color: var(--accent); margin: 0 0 10px; }
+
+/* the bar that fills up as you tick days off */
+
+.weekbar {
+  height: 7px;
+  margin: 0 0 18px;
+  background: rgba(58, 80, 107, .5);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.weekbar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-dk), var(--accent-lt));
+  transition: width .35s ease;
+}
 
 .day {
-  background: var(--card);
+  position: relative;
+  background: linear-gradient(180deg, var(--card) 0%, #182038 100%);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 16px 16px 18px;
   margin: 0 0 14px;
+  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, .9);
+  animation: rise .5s cubic-bezier(.2, .7, .3, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms);
+  transition: border-color .2s ease, transform .2s ease;
 }
 
-.day-num {
-  display: inline-block;
-  font-size: 11px;
+.day:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+.day.is-done { border-color: var(--green); }
+
+.day.is-done::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--green);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+.day-head { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+
+.day-badge {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  font-size: 15px;
+  font-weight: 800;
+  color: #06211f;
+  background: linear-gradient(150deg, var(--accent-lt), var(--accent-dk));
+  border-radius: 11px;
+  box-shadow: 0 5px 16px rgba(91, 192, 190, .25);
+}
+
+.day-titles { min-width: 0; }
+
+.day-name { font-size: 19px; margin: 0; }
+
+.day-focus { font-size: 12px; color: var(--muted-dark); margin: 2px 0 0; }
+
+/* the small muscle pills under the day name */
+
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+
+.tags span {
+  padding: 4px 9px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 1.2px;
+  letter-spacing: .07em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--on-dark-soft);
+  background: rgba(58, 80, 107, .42);
+  border: 1px solid var(--line);
+  border-radius: 999px;
 }
-
-.day-name { font-size: 20px; margin: 2px 0 4px; }
-
-.day-focus { font-size: 13px; color: var(--muted-dark); margin: 0 0 10px; }
 
 .tiny { font-size: 12px; color: var(--muted-dark); margin: 10px 0; }
 
@@ -617,23 +702,44 @@ select {
 .moves li { margin-bottom: 7px; }
 
 .move {
-  display: block;
+  display: grid;
+  grid-template-columns: 26px 1fr 16px;
+  align-items: center;
+  gap: 11px;
   width: 100%;
   text-align: left;
-  padding: 12px 14px;
+  padding: 11px 13px;
   background: var(--page);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--accent);
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
   font-family: var(--sans);
+  transition: border-color .18s ease, background .18s ease;
 }
 
-.move:hover { border-color: var(--accent); }
+.move:hover { border-color: var(--accent); background: rgba(91, 192, 190, .06); }
+
+.move-num {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--accent);
+}
+
+.move-text { min-width: 0; }
 
 .move-name { display: block; font-size: 15px; font-weight: 600; color: var(--on-dark); }
 
 .move-dose { display: block; font-size: 12px; color: var(--muted-dark); margin-top: 2px; }
+
+.move-go {
+  font-size: 20px;
+  line-height: 1;
+  color: var(--line);
+  transition: color .18s ease, transform .18s ease;
+}
+
+.move:hover .move-go { color: var(--accent); transform: translateX(3px); }
 
 .done {
   display: block;
@@ -657,8 +763,6 @@ select {
   background: var(--green);
   border-color: var(--green);
 }
-
-.progress { font-size: 13px; font-weight: 600; color: var(--accent); margin: 0 0 14px; }
 
 .actions {
   display: grid;
@@ -684,18 +788,29 @@ select {
 /* ---------- the exercise guide ---------- */
 
 .guide-art {
+  position: relative;
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 170px;
-  margin: 0 0 18px;
-  background: var(--card);
+  height: 180px;
+  margin: 0 0 20px;
+  background: linear-gradient(180deg, var(--card) 0%, #182038 100%);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 16px;
   color: var(--accent);
+  overflow: hidden;
+  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, .9);
 }
 
-.guide-art svg { width: 220px; height: 154px; }
+/* a soft pool of light behind the drawing */
+.guide-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(52% 62% at 50% 52%, rgba(91, 192, 190, .16), transparent 72%);
+}
+
+.guide-art svg { position: relative; width: 220px; height: 154px; }
 
 /* The drawing moves, so you can see how the movement goes.
    A moving part is wrapped in <g class="m m-xxx">, and the
@@ -780,7 +895,40 @@ select {
   .guide-art g.m { animation: none; }
 }
 
-#guide-body h2 { margin: 22px 0 10px; }
+/* a short teal bar in front of each guide heading */
+#guide-body h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 12px;
+  font-size: 18px;
+}
+
+#guide-body h2::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, var(--accent-lt), var(--accent-dk));
+}
+
+/* the name of the exercise, at the top of the guide */
+#guide-body > h1 { margin: 0 0 6px; }
+
+.guide-dose {
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: rgba(91, 192, 190, .10);
+  border: 1px solid rgba(91, 192, 190, .30);
+  border-radius: 10px;
+}
 
 .steps, .tips, .mistakes { margin: 0 0 4px; padding-left: 22px; }
 
@@ -810,26 +958,41 @@ footer p {
 @media print {
   body { background: #fff; color: #000; font-size: 12px; }
   .nav, footer, .back, .btn, .btn2, .done, .actions,
-  .screen-only { display: none !important; }
+  .screen-only, .glow, .weekbar { display: none !important; }
   #screen-form, #screen-guide { display: none !important; }
-  .screen { padding: 0; }
+  .screen { padding: 0; overflow: visible; }
   .wrap { max-width: none; padding: 0; }
 
   h1, h2, h3 { color: #000; }
-  .week-title { margin: 0 0 10px; }
+  .week-head { margin: 0 0 10px; }
   .progress { color: #000; }
+
+  /* nothing moves or glows on paper */
+  .day, .ring-fill { animation: none !important; }
 
   .day {
     background: none;
     border: 1px solid #999;
+    box-shadow: none;
     margin-bottom: 12px;
     page-break-inside: avoid;
   }
 
-  .day-num, .move-name { color: #000; }
+  .day-badge {
+    color: #000;
+    background: none;
+    border: 1px solid #999;
+    box-shadow: none;
+  }
+
+  .day-name, .move-name { color: #000; }
   .day-focus, .tiny, .move-dose, .hint { color: #444; }
 
+  .tags span { color: #444; background: none; border-color: #999; }
+
+  /* on paper the move is one simple line, with no arrow */
   .move {
+    display: block;
     background: none;
     border: none;
     border-left: 2px solid #bbb;
@@ -837,13 +1000,33 @@ footer p {
     padding: 4px 0 4px 10px;
   }
 
-  .number, .warn {
+  .move-num { display: inline-block; margin-right: 7px; color: #000; }
+  .move-text, .move-name { display: inline; }
+  .move-dose { display: block; margin-top: 1px; }
+  .move-go { display: none !important; }
+
+  .ring-card, .target, .warn {
     background: none;
     border: 1px solid #999;
+    box-shadow: none;
   }
 
-  .number b { color: #000; }
+  .ring-card { flex-direction: row; justify-content: flex-start; gap: 20px; }
+  .ring-wrap { width: 104px; height: 104px; }
+  .ring-track { stroke: #ccc; }
+  .ring-fill { stroke: #555; filter: none; }
+  .ring-mid b { font-size: 26px; }
+  .ring-mid b, .t-val { color: #000; }
+  .ring-mid span, .t-lab, .ring-band { color: #444; }
+  .t-ico { color: #000; background: none; }
+
   .warn h3, .warn p, .warn strong { color: #000; }
+}
+
+/* if someone asks their phone not to move things, keep it still */
+@media (prefers-reduced-motion: reduce) {
+  .day, .ring-fill { animation: none !important; }
+  .day:hover { transform: none; }
 }
 
 /* ---------- wider screens ---------- */
@@ -854,4 +1037,11 @@ footer p {
   h2 { font-size: 25px; }
   .screen { padding: 36px 0 56px; }
   .box { padding: 22px 22px 8px; }
+
+  /* on a wide screen the ring sits beside the three targets */
+  .dash { grid-template-columns: 210px 1fr; gap: 14px; align-items: stretch; }
+  .ring-card { justify-content: center; padding: 22px; }
+  .ring-wrap { width: 168px; height: 168px; }
+  .targets { align-content: stretch; }
+  .target { padding: 16px 18px; }
 }

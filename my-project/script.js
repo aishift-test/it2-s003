@@ -503,7 +503,7 @@ function openGuide(id) {
   var html = '';
   html += '<div class="guide-art">' + (ART[ex.art] || '') + '</div>';
   html += '<h1>' + ex.name + '</h1>';
-  html += '<p class="sub">' + ex.muscleGroup + ' &middot; ' + dose.sets + ' sets x '
+  html += '<p class="guide-dose">' + ex.muscleGroup + ' &middot; ' + dose.sets + ' sets x '
         + dose.reps + ' reps' + (dose.perSide ? ' per side' : '') + ' &middot; rest '
         + dose.rest + ' seconds</p>';
 
