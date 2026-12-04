@@ -10,7 +10,6 @@
   /* the four palette colours, and a few shades of them */
   --page:    #0b132b;   /* the darkest one. the page behind everything */
   --card:    #1c2541;   /* boxes and cards sit on this */
-  --card-2:  #16203a;   /* a second card colour, for contrast */
   --bar:     #080f22;   /* the top bar and the footer, a little darker */
   --line:    #3a506b;   /* every border line */
 
@@ -20,8 +19,6 @@
 
   --on-dark:      #ffffff;   /* the main words */
   --on-dark-soft: #a7b6cf;   /* softer words */
-  --on-light:     #0b132b;
-  --on-light-soft:#4a5c78;
   --muted-dark:   #7d8fab;   /* the small quiet words */
 
   --red:  #e0574b;   /* a warning */
@@ -221,7 +218,7 @@ select {
 
 .chip input:checked + span {
   color: #06211f;
-  background: linear-gradient(180deg, #7fd4d2 0%, var(--accent) 45%, var(--accent-dk) 100%);
+  background: linear-gradient(180deg, var(--accent-lt) 0%, var(--accent) 45%, var(--accent-dk) 100%);
   border-color: var(--accent-dk);
 }
 
@@ -299,7 +296,7 @@ select {
   max-width: 340px;
   margin: 22px auto 0;
   padding: 16px;
-  background: linear-gradient(180deg, #7fd4d2 0%, var(--accent) 45%, var(--accent-dk) 100%);
+  background: linear-gradient(180deg, var(--accent-lt) 0%, var(--accent) 45%, var(--accent-dk) 100%);
   color: #06211f;
   font-family: var(--sans);
   font-size: 15px;
