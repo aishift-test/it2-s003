@@ -91,45 +91,140 @@ p { margin: 0 0 12px; }
 .nav {
   background: var(--bar);
   border-bottom: 1px solid var(--line);
+  position: relative;
+  z-index: 6;
 }
 
 .nav .wrap {
   display: flex;
   align-items: center;
-  height: 52px;
+  height: 56px;
 }
 
-.logo {
-  font-family: var(--sans);
-  font-size: 17px;
-  font-weight: 700;
+.brand { display: flex; align-items: center; gap: 9px; }
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: #06211f;
+  background: linear-gradient(150deg, var(--accent-lt), var(--accent-dk));
+  border-radius: 9px;
+  box-shadow: 0 4px 14px rgba(91, 192, 190, .28);
+}
+
+.brand-mark svg { width: 18px; height: 18px; }
+
+.brand-name {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
   color: var(--on-dark);
 }
 
-.logo em { color: var(--accent); font-style: italic; }
+.brand-name em { color: var(--accent); font-style: normal; }
+
+/* ---------- the soft light behind the top of the page ---------- */
+
+.glow {
+  position: absolute;
+  top: -140px;
+  left: -40px;
+  right: -40px;
+  height: 430px;
+  pointer-events: none;
+  background:
+    radial-gradient(58% 52% at 22% 42%, rgba(91, 192, 190, .20), transparent 70%),
+    radial-gradient(52% 48% at 86% 30%, rgba(58, 80, 107, .65), transparent 72%);
+}
+
+/* ---------- the hero ---------- */
+
+.hero { position: relative; padding: 8px 0 6px; }
+
+.badge {
+  display: inline-block;
+  margin: 0 0 16px;
+  padding: 6px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--accent);
+  background: rgba(91, 192, 190, .10);
+  border: 1px solid rgba(91, 192, 190, .32);
+  border-radius: 999px;
+}
+
+.hero h1 { margin: 0 0 14px; }
+
+.hero h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.hero .sub { margin: 0 0 26px; }
 
 /* ---------- screens ---------- */
 
-.screen { padding: 24px 0 40px; }
+.screen {
+  position: relative;
+  overflow: hidden;
+  padding: 26px 0 46px;
+}
 
 .hidden { display: none; }
+
+/* words that only a screen reader reads out loud */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 /* ---------- the form ---------- */
 
 .box {
   border: 1px solid var(--line);
-  background: var(--card);
-  border-radius: 12px;
-  padding: 18px 16px 6px;
+  background: linear-gradient(180deg, var(--card) 0%, #182038 100%);
+  border-radius: 16px;
+  padding: 6px 16px 14px;
   margin: 0 0 16px;
+  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, .9);
 }
 
-.box legend {
-  font-family: var(--sans);
-  font-size: 15px;
-  font-weight: 700;
+/* the "01  About you" heading at the top of each box */
+.box-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px 0 16px;
+  margin: 0 0 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.box-head h2 { margin: 0; font-size: 19px; }
+
+.step {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 27px;
+  height: 27px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .02em;
   color: var(--accent);
-  padding: 0 8px;
+  background: rgba(91, 192, 190, .11);
+  border: 1px solid rgba(91, 192, 190, .30);
+  border-radius: 8px;
 }
 
 .field { margin: 0 0 16px; }
@@ -343,38 +438,137 @@ select {
   border-radius: 8px;
 }
 
-/* ---------- the four numbers ---------- */
+/* ---------- the dashboard: a BMI ring and three daily targets ---------- */
 
-.numbers {
+.page-title { margin: 0 0 8px; }
+
+.dash {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 9px;
-  margin: 0 0 14px;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 0 0 16px;
 }
 
-.number {
-  background: var(--card);
+/* the ring */
+
+.ring-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 16px 16px;
+  background: linear-gradient(180deg, var(--card) 0%, #182038 100%);
   border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 16px 10px;
-  text-align: center;
+  border-radius: 16px;
+  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, .9);
 }
 
-.number b {
-  display: block;
-  font-family: var(--sans);
-  font-size: 24px;
+.ring-wrap { position: relative; width: 152px; height: 152px; }
+
+.ring { width: 100%; height: 100%; display: block; }
+
+.ring-track {
+  fill: none;
+  stroke: rgba(58, 80, 107, .55);
+  stroke-width: 9;
+}
+
+.ring-fill {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 9;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 60px 60px;
+  filter: drop-shadow(0 0 8px rgba(91, 192, 190, .55));
+  animation: ring-in 1.1s cubic-bezier(.2, .7, .3, 1) both;
+}
+
+@keyframes ring-in {
+  from { stroke-dashoffset: 314.2; }
+}
+
+.ring-mid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring-mid b {
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  color: var(--on-dark);
+}
+
+.ring-mid span {
+  margin-top: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--muted-dark);
+}
+
+.ring-band {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
   color: var(--accent);
+}
+
+/* the three targets */
+
+.targets {
+  display: grid;
+  gap: 8px;
+}
+
+.target {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 15px;
+  background: linear-gradient(180deg, var(--card) 0%, #182038 100%);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -28px rgba(0, 0, 0, .9);
+}
+
+.t-ico {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  color: var(--accent);
+  background: rgba(91, 192, 190, .11);
+  border-radius: 11px;
+}
+
+.t-ico svg { width: 21px; height: 21px; }
+
+.t-val {
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--on-dark);
   line-height: 1.1;
 }
 
-.number span {
-  display: block;
-  margin-top: 4px;
+.t-lab {
   font-size: 11px;
-  letter-spacing: .4px;
+  font-weight: 600;
+  letter-spacing: .06em;
   text-transform: uppercase;
   color: var(--muted-dark);
+  text-align: right;
 }
 
 /* ---------- the "before you start" card ---------- */

@@ -417,15 +417,39 @@ function renderWeek() {
   var week = appState.plan;
   var html = '';
 
+  html += '<div class="week-head">';
   html += '<h2 class="week-title">Your week</h2>';
   html += '<p class="progress" id="progress"></p>';
+  html += '</div>';
+  html += '<div class="weekbar screen-only"><i id="weekbar-fill"></i></div>';
 
   for (var d = 0; d < week.days.length; d++) {
     var day = week.days[d];
-    html += '<div class="day" id="day-' + d + '">';
-    html += '<span class="day-num">Day ' + (d + 1) + '</span>';
+    var isDone = !!appState.done['d' + d];
+
+    // the muscles this day hits, each one written once
+    var seen = {};
+    var tags = '';
+    for (var t = 0; t < day.exercises.length; t++) {
+      var group = day.exercises[t].muscleGroup;
+      if (group && !seen[group]) {
+        seen[group] = 1;
+        tags += '<span>' + group + '</span>';
+      }
+    }
+
+    html += '<article class="day' + (isDone ? ' is-done' : '')
+          + '" id="day-' + d + '" style="--i:' + d + '">';
+
+    html += '<div class="day-head">';
+    html += '<span class="day-badge">' + (d + 1) + '</span>';
+    html += '<div class="day-titles">';
     html += '<h3 class="day-name">' + day.name + '</h3>';
-    html += '<p class="day-focus">' + day.focus + '. ' + day.note + '</p>';
+    html += '<p class="day-focus">' + day.note + '</p>';
+    html += '</div>';
+    html += '</div>';
+
+    html += '<div class="tags">' + tags + '</div>';
     html += '<p class="tiny">' + WARMUP + '</p>';
     html += '<ol class="moves">';
 
@@ -434,20 +458,23 @@ function renderWeek() {
       var dose = prescribe(ex, p);
       var doseText = dose.sets + ' sets x ' + dose.reps + ' reps';
       if (dose.perSide) doseText = doseText + ' per side';
-      doseText = doseText + ' - rest ' + dose.rest + 's';
+      doseText = doseText + ' &middot; rest ' + dose.rest + 's';
 
       html += '<li><button class="move" type="button" data-id="' + ex.id + '">';
+      html += '<span class="move-num">' + (i + 1) + '</span>';
+      html += '<span class="move-text">';
       html += '<span class="move-name">' + ex.name + '</span>';
       html += '<span class="move-dose">' + doseText + '</span>';
+      html += '</span>';
+      html += '<span class="move-go" aria-hidden="true">&rsaquo;</span>';
       html += '</button></li>';
     }
 
     html += '</ol>';
     html += '<p class="tiny">' + COOLDOWN + '</p>';
-    var isDone = !!appState.done['d' + d];
     html += '<button class="done' + (isDone ? ' is-done' : '') + '" type="button" data-day="' + d + '">'
           + (isDone ? 'Done' : 'Mark as done') + '</button>';
-    html += '</div>';
+    html += '</article>';
   }
 
   html += '<p class="tiny screen-only">Tap any exercise to see how to do it.</p>';
@@ -515,23 +542,70 @@ function openGuide(id) {
 
 // ---------- 12. drawing the results screen ----------
 
+// Three little line drawings, used next to the daily targets.
+var ICON_FIRE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+  + 'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+  + '<path d="M12 3c3 3.6 5 5.6 5 8.6a5 5 0 0 1-10 0C7 8.6 9 6.6 12 3z"/>'
+  + '<path d="M12 12.5c1.4 1.5 2 2.4 2 3.4a2 2 0 1 1-4 0c0-1 .6-1.9 2-3.4z"/></svg>';
+
+var ICON_EGG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+  + 'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+  + '<path d="M12 3c3.3 0 6 5 6 9.5a6 6 0 0 1-12 0C6 8 8.7 3 12 3z"/></svg>';
+
+var ICON_DROP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+  + 'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+  + '<path d="M12 3.5c3.4 4.3 5.5 6.8 5.5 9.3a5.5 5.5 0 0 1-11 0c0-2.5 2.1-5 5.5-9.3z"/></svg>';
+
+// one row of the daily targets: a small picture, a big number, a label
+function targetRow(icon, value, label) {
+  return '<div class="target">'
+       + '<span class="t-ico">' + icon + '</span>'
+       + '<span class="t-val">' + value + '</span>'
+       + '<span class="t-lab">' + label + '</span>'
+       + '</div>';
+}
+
 function showResults() {
   var p = appState.profile;
   var n = calcNumbers(p);
 
   var who = p.name ? p.name + "'s plan" : 'Your plan';
 
+  // The ring shows where your BMI sits between 15 and 40.
+  // 2 * pi * 50 is the distance all the way round the circle.
+  var round = 2 * Math.PI * 50;
+  var place = (n.bmi - 15) / 25;
+  if (place < 0) place = 0;
+  if (place > 1) place = 1;
+  var gap = round * (1 - place);
+
   var html = '';
-  html += '<h1>' + who + '</h1>';
+  html += '<h1 class="page-title">' + who + '</h1>';
   html += '<p class="sub">Here is what your body needs each day. The week of '
         + 'workouts comes next.</p>';
 
-  // the four numbers
-  html += '<div class="numbers">';
-  html += '<div class="number"><b>' + n.bmi + '</b><span>BMI - ' + n.band + '</span></div>';
-  html += '<div class="number"><b>' + n.calories + '</b><span>calories a day</span></div>';
-  html += '<div class="number"><b>' + n.protein + 'g</b><span>protein a day</span></div>';
-  html += '<div class="number"><b>' + n.water + 'L</b><span>water a day</span></div>';
+  // ---------- the dashboard: a BMI ring, then the three daily targets
+  html += '<div class="dash">';
+
+  html += '<div class="ring-card">';
+  html += '<div class="ring-wrap">';
+  html += '<svg class="ring" viewBox="0 0 120 120" aria-hidden="true">';
+  html += '<circle class="ring-track" cx="60" cy="60" r="50"/>';
+  html += '<circle class="ring-fill" cx="60" cy="60" r="50"'
+        + ' stroke-dasharray="' + round.toFixed(1) + '"'
+        + ' stroke-dashoffset="' + gap.toFixed(1) + '"/>';
+  html += '</svg>';
+  html += '<div class="ring-mid"><b>' + n.bmi + '</b><span>BMI</span></div>';
+  html += '</div>';
+  html += '<p class="ring-band">' + n.band + '</p>';
+  html += '</div>';
+
+  html += '<div class="targets">';
+  html += targetRow(ICON_FIRE, n.calories, 'calories / day');
+  html += targetRow(ICON_EGG, n.protein + 'g', 'protein / day');
+  html += targetRow(ICON_DROP, n.water + 'L', 'water / day');
+  html += '</div>';
+
   html += '</div>';
 
   if (n.hitFloor) {
@@ -637,6 +711,16 @@ function updateProgress() {
     if (appState.done['d' + i]) count++;
   }
   box.textContent = count + ' of ' + total + ' days done this week.';
+
+  // the thin bar above the week fills up as you tick days off
+  var bar = document.getElementById('weekbar-fill');
+  if (bar) bar.style.width = Math.round((count / total) * 100) + '%';
+
+  // a finished day goes pale, so you can see your week at a glance
+  for (var d = 0; d < total; d++) {
+    var card = document.getElementById('day-' + d);
+    if (card) card.classList.toggle('is-done', !!appState.done['d' + d]);
+  }
 }
 
 
