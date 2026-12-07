@@ -864,8 +864,8 @@ select {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 190px;
-  margin: 0 0 22px;
+  padding: 12px;
+  margin: 0 0 14px;
   background: var(--panel);
   border: 1px solid var(--ink);
   border-radius: 0;
@@ -885,85 +885,70 @@ select {
   mask-image: radial-gradient(60% 70% at 50% 50%, #000, transparent 75%);
 }
 
-.guide-art svg { position: relative; width: 220px; height: 154px; }
+.guide-art svg { position: relative; width: 100%; max-width: 250px; height: auto; }
 
-/* The drawing moves, so you can see how the movement goes.
-   A moving part is wrapped in <g class="m m-xxx">, and the
-   inline style says which point it turns around. */
+/* the two frozen pictures: the start and the finish */
 
-.guide-art g.m {
-  transform-box: view-box;
-  animation-duration: 2.4s;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
+.poses {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 0 0 22px;
 }
 
-.guide-art g.m-down  { animation-name: art-down; }   /* go down, come back */
-.guide-art g.m-up    { animation-name: art-up; }     /* go up, come back */
-.guide-art g.m-tilt  { animation-name: art-tilt; }   /* lean forward */
-.guide-art g.m-tiltb { animation-name: art-tiltb; }  /* lean back */
-.guide-art g.m-in    { animation-name: art-in; }     /* pull towards you */
-.guide-art g.m-out   { animation-name: art-out; }    /* push away */
-.guide-art g.m-hold  { animation-name: art-hold; }   /* small steady move */
-.guide-art g.m-squat { animation-name: art-squat; }  /* the legs bend down */
-.guide-art g.m-curl  { animation-name: art-curl; }   /* left arm curls up */
-.guide-art g.m-curr  { animation-name: art-curr; }   /* right arm curls up */
-.guide-art g.m-lift  { animation-name: art-lift; }   /* the bar follows */
+.pose { margin: 0; }
 
-@keyframes art-squat {
-  0%, 100% { transform: scaleY(1); }
-  50%      { transform: scaleY(0.81); }
+.pose-art {
+  background: var(--panel);
+  border: 1px solid var(--ink);
+  padding: 6px;
 }
 
-@keyframes art-down {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(10px); }
+.pose-art svg { display: block; width: 100%; height: auto; color: var(--lime); }
+
+.pose figcaption {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 7px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink);
 }
 
-@keyframes art-up {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-10px); }
+.pose figcaption b {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 17px;
+  height: 17px;
+  font-size: 10px;
+  color: var(--ink);
+  background: var(--lime);
 }
 
-@keyframes art-lift {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-8px); }
+/* the link out to a real person doing the movement */
+
+.watch {
+  display: block;
+  margin: 0 0 6px;
+  padding: 14px 16px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink);
+  background: var(--cream);
+  border: 1px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
 }
 
-@keyframes art-curl {
-  0%, 100% { transform: rotate(0deg); }
-  50%      { transform: rotate(-45deg); }
-}
-
-@keyframes art-curr {
-  0%, 100% { transform: rotate(0deg); }
-  50%      { transform: rotate(45deg); }
-}
-
-@keyframes art-tilt {
-  0%, 100% { transform: rotate(0deg); }
-  50%      { transform: rotate(30deg); }
-}
-
-@keyframes art-tiltb {
-  0%, 100% { transform: rotate(0deg); }
-  50%      { transform: rotate(-30deg); }
-}
-
-@keyframes art-in {
-  0%, 100% { transform: translate(0, 0); }
-  50%      { transform: translate(16px, 0); }
-}
-
-@keyframes art-out {
-  0%, 100% { transform: translate(0, 0); }
-  50%      { transform: translate(-16px, 0); }
-}
-
-@keyframes art-hold {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(-5px); }
-}
+.watch:hover { background: var(--lime); }
 
 /* a short lime bar in front of each guide heading */
 #guide-body h2 {
@@ -1115,7 +1100,6 @@ footer p {
 /* if someone asks their phone not to move things, keep it still */
 @media (prefers-reduced-motion: reduce) {
   .day, .ring-fill { animation: none !important; }
-  .guide-art g.m { animation: none; }
 }
 
 /* ---------- wider screens ---------- */

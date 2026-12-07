@@ -249,7 +249,7 @@ function figure(art, t, gear) {
   if (gear === 'gym') {
     if (art.rig === 'bar') out += barbell(j.armB.wrist, j.armA.wrist);
     if (art.rig === 'cable') {
-      out += cableLine(24, 40, j.armB.wrist);
+      out += cableLine(30, 26, j.armB.wrist);
       out += barbell(j.armB.wrist, j.armA.wrist);
     }
   } else if (gear === 'dumbbell') {
@@ -258,12 +258,10 @@ function figure(art, t, gear) {
   }
 
   // 7. the floor, drawn last so it sits in front of the feet
-  if (art.rig !== 'bench') {
-    out += '<line x1="14" y1="' + GROUND + '" x2="206" y2="' + GROUND +
-           '" stroke-width="3" opacity=".35"/>';
-  }
+  out += '<line x1="14" y1="' + GROUND + '" x2="206" y2="' + GROUND +
+         '" stroke-width="3" opacity=".35"/>';
 
-  out += '</svg>';
+  out += '</g></svg>';
   return out;
 }
 
@@ -288,14 +286,14 @@ var ART = {
 
   "hinge-barbell": {
     rig: "bar",
-    start: { hip: [96, 88], ankles: [[104, 148], [116, 148]], wrists: [[124, 112], [120, 118]], lean: 60 },
+    start: { hip: [86, 80], ankles: [[104, 148], [116, 148]], wrists: [[126, 104], [122, 110]], lean: 62 },
     end:   { hip: [110, 72], ankles: [[104, 148], [116, 148]], wrists: [[112, 76], [108, 82]], lean: 6 }
   },
 
   "hinge-bodyweight": {
     rig: "none",
-    start: { hip: [96, 88], ankles: [[104, 148], [116, 148]], hands: [[-6, 30], [-6, 30]], lean: 60 },
-    end:   { hip: [110, 72], ankles: [[104, 148], [116, 148]], hands: [[-4, 34], [-4, 34]], lean: 6 }
+    start: { hip: [86, 80], ankles: [[104, 148], [116, 148]], hands: [[-6, 40], [-6, 40]], lean: 62 },
+    end:   { hip: [110, 72], ankles: [[104, 148], [116, 148]], hands: [[-4, 40], [-4, 40]], lean: 6 }
   },
 
   // ---------- one leg forward, one leg back ----------
@@ -318,8 +316,8 @@ var ART = {
 
   "calf-raise": {
     rig: "none",
-    start: { hip: [110, 72], ankles: [[104, 148], [116, 148]], wrists: [[104, 82], [116, 82]], lean: 2 },
-    end:   { hip: [110, 62], ankles: [[104, 148], [116, 148]], wrists: [[104, 72], [116, 72]], lean: 2 }
+    start: { hip: [110, 78], ankles: [[104, 148], [116, 148]], wrists: [[104, 86], [116, 86]], lean: 2 },
+    end:   { hip: [110, 56], ankles: [[104, 148], [116, 148]], wrists: [[104, 64], [116, 64]], lean: 2 }
   },
 
   // ---------- lying on a bench, pushing away ----------
@@ -340,8 +338,8 @@ var ART = {
 
   "press-overhead": {
     rig: "none",
-    start: { hip: [110, 72], ankles: [[104, 148], [116, 148]], wrists: [[112, 44], [118, 48]], lean: 2 },
-    end:   { hip: [110, 72], ankles: [[104, 148], [116, 148]], wrists: [[110, 6], [116, 10]], lean: 0 }
+    start: { hip: [110, 72], ankles: [[104, 148], [116, 148]], wrists: [[122, 40], [126, 46]], lean: 2 },
+    end:   { hip: [110, 72], ankles: [[104, 148], [116, 148]], wrists: [[112, -14], [118, -8]], lean: 0 }
   },
 
   // ---------- the floor, pushing away ----------
@@ -356,8 +354,8 @@ var ART = {
 
   "row-horizontal": {
     rig: "bar",
-    start: { hip: [96, 90], ankles: [[104, 148], [116, 148]], wrists: [[128, 118], [124, 124]], lean: 58 },
-    end:   { hip: [96, 90], ankles: [[104, 148], [116, 148]], wrists: [[120, 96], [116, 102]], lean: 58 }
+    start: { hip: [88, 82], ankles: [[104, 148], [116, 148]], wrists: [[128, 110], [124, 116]], lean: 60 },
+    end:   { hip: [88, 82], ankles: [[104, 148], [116, 148]], wrists: [[118, 88], [114, 94]], lean: 60 }
   },
 
   "pulldown-vertical": {
@@ -376,8 +374,8 @@ var ART = {
 
   "triceps-extension": {
     rig: "none",
-    start: { hip: [110, 72], ankles: [[104, 148], [116, 148]], hands: [[-6, -26], [-6, -26]], lean: 2 },
-    end:   { hip: [110, 72], ankles: [[104, 148], [116, 148]], hands: [[-8, -46], [-8, -46]], lean: 2 }
+    start: { hip: [110, 72], ankles: [[104, 148], [116, 148]], hands: [[-10, -6], [-10, -6]], lean: 2 },
+    end:   { hip: [110, 72], ankles: [[104, 148], [116, 148]], hands: [[-6, -46], [-6, -46]], lean: 2 }
   },
 
   "raise-side": {

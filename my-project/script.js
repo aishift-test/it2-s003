@@ -23,6 +23,9 @@ function showScreen(id) {
   }
   document.getElementById(id).classList.remove('hidden');
   window.scrollTo(0, 0);
+
+  // stop redrawing the moving picture once you leave that screen
+  if (id !== 'screen-guide' && typeof stopArt === 'function') stopArt();
 }
 
 
@@ -499,9 +502,11 @@ function openGuide(id) {
   if (!ex) return;
 
   var dose = prescribe(ex, appState.profile);
+  var art = ART[ex.art];
+  var gear = ex.equipment;   // gym, dumbbell or none
 
   var html = '';
-  html += '<div class="guide-art">' + (ART[ex.art] || '') + '</div>';
+
   html += '<h1>' + ex.name + '</h1>';
   html += '<p class="guide-dose">' + ex.muscleGroup + ' &middot; ' + dose.sets + ' sets x '
         + dose.reps + ' reps' + (dose.perSide ? ' per side' : '') + ' &middot; rest '
@@ -512,6 +517,27 @@ function openGuide(id) {
   if (ex.caution) {
     html += '<p class="error">' + ex.caution + '</p>';
   }
+
+  if (art) {
+    // the moving picture
+    html += '<div class="guide-art" id="guide-art">' + figure(art, 0, gear) + '</div>';
+
+    // the same body, frozen at the two positions that matter
+    html += '<div class="poses">';
+    html += '<figure class="pose">'
+          + '<div class="pose-art">' + figure(art, 0, gear) + '</div>'
+          + '<figcaption><b>1</b> Start like this</figcaption></figure>';
+    html += '<figure class="pose">'
+          + '<div class="pose-art">' + figure(art, 1, gear) + '</div>'
+          + '<figcaption><b>2</b> Then move to here</figcaption></figure>';
+    html += '</div>';
+  }
+
+  // A drawing can only show so much. A real person doing it shows the rest.
+  var search = encodeURIComponent(ex.name + ' how to do it proper form');
+  html += '<a class="watch" href="https://www.youtube.com/results?search_query='
+        + search + '" target="_blank" rel="noopener">'
+        + 'Watch a real person do this &rsaquo;</a>';
 
   html += '<h2>How to do it</h2><ol class="steps">';
   for (var s = 0; s < ex.steps.length; s++) {
@@ -531,12 +557,62 @@ function openGuide(id) {
   }
   html += '</ul>';
 
-  html += '<p class="tiny">Watch the picture move. It repeats, so you can see the '
-        + 'whole movement. It shows the movement, not your exact form. Your grip '
-        + 'and your equipment may be different. If it hurts, and not just burns, stop.</p>';
+  html += '<p class="tiny">The two pictures show the position at the start and at '
+        + 'the end. The moving one shows the way between them. It shows the movement, '
+        + 'not your exact form. Your grip and your equipment may be different. '
+        + 'If it hurts, and not just burns, stop.</p>';
 
   document.getElementById('guide-body').innerHTML = html;
   showScreen('screen-guide');
+  playArt(art, gear);
+}
+
+
+// ---------- 11b. making the picture move ----------
+//
+// The drawing is redrawn many times a second, each time a little
+// further from the start pose towards the finish pose and back.
+// A phone can do this easily, because only one drawing is on screen.
+
+var artLoop = null;
+
+function stopArt() {
+  if (artLoop) {
+    cancelAnimationFrame(artLoop);
+    artLoop = null;
+  }
+}
+
+function playArt(art, gear) {
+  stopArt();
+  var box = document.getElementById('guide-art');
+  if (!box || !art) return;
+
+  // if someone asked their phone not to move things, leave it still
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    return;
+  }
+
+  var ONE_WAY = 1.5;    // seconds from the start pose to the finish pose
+  var last = 0;
+
+  function frame(now) {
+    if (!document.getElementById('guide-art')) { artLoop = null; return; }
+
+    // about 25 frames a second is plenty for a slow movement
+    if (now - last > 40) {
+      last = now;
+      var gone = (now - artStart) / 1000;
+      var part = gone % (ONE_WAY * 2);
+      var t = part < ONE_WAY ? part / ONE_WAY : (ONE_WAY * 2 - part) / ONE_WAY;
+      t = t * t * (3 - 2 * t);          // slow down at each end
+      box.innerHTML = figure(art, t, gear);
+    }
+    artLoop = requestAnimationFrame(frame);
+  }
+
+  var artStart = performance.now();
+  artLoop = requestAnimationFrame(frame);
 }
 
 
