@@ -2,292 +2,415 @@
 // The data for the Gym Plan Builder.
 //
 // Two things live in this file:
-//   ART       - the simple line drawings, one per movement
+//   ART       - the moving line drawings, one per movement
 //   EXERCISES - every exercise the app can choose from
 //
 // This file holds no logic. It is only data, so it is easy to
 // read and easy to add to. Loaded before script.js.
 // ============================================================
 
-// ---------- the drawings ----------
-// Each one shows a MOVEMENT, not one exact exercise. A barbell
-// squat and a goblet squat use the same picture, and the written
-// steps explain the difference.
+// ---------- the little person ----------
 //
-// stroke="currentColor" means a drawing takes the colour of the
-// text around it, so it works on a dark page and on paper.
+// Every drawing is the same body, seen from the side. You do not draw
+// the arms and legs yourself. You only say where the hips, the feet
+// and the hands go. The arms and legs then bend on their own to
+// reach those spots, so the joints always stay joined.
+//
+// One drawing is two of these, a START pose and a FINISH pose.
+// The picture moves from one to the other, and back.
+
+var BODY = {
+  torso: 42,   // hip up to shoulder
+  neck:  10,   // shoulder up to the middle of the head
+  headR: 10,
+  upper: 26,   // shoulder to elbow
+  fore:  22,   // elbow to wrist
+  thigh: 40,   // hip to knee
+  shin:  38,   // knee to ankle
+  foot:  13    // ankle to toe
+};
+
+var GROUND = 154;   // the floor line, in drawing units
+
+// a spot `len` away from (x, y), turned `a` degrees from straight down
+function turn(x, y, len, a) {
+  var r = a * Math.PI / 180;
+  return { x: x + len * Math.sin(r), y: y + len * Math.cos(r) };
+}
+
+// Where the middle joint goes, so the limb reaches from A to B.
+// `side` picks which way the joint bends.
+function middle(A, B, l1, l2, side) {
+  var dx = B.x - A.x, dy = B.y - A.y;
+  var d = Math.sqrt(dx * dx + dy * dy);
+  if (d < 0.01) d = 0.01;
+
+  // you cannot reach further than the two bones added up
+  var most = l1 + l2 - 0.4;
+  var least = Math.abs(l1 - l2) + 0.4;
+  if (d > most) { dx = dx * most / d; dy = dy * most / d; d = most; }
+  if (d < least) { dx = dx * least / d; dy = dy * least / d; d = least; }
+
+  var along = Math.atan2(dx, dy) * 180 / Math.PI;
+  var c = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d);
+  if (c > 1) c = 1;
+  if (c < -1) c = -1;
+  var a = Math.acos(c) * 180 / Math.PI;
+  var p = turn(A.x, A.y, l1, along + side * a);
+  return { x: p.x, y: p.y, tip: { x: A.x + dx, y: A.y + dy } };
+}
+
+// work out every joint of the body for one pose
+function joints(pose) {
+  var hip = { x: pose.hip[0], y: pose.hip[1] };
+  var lean = pose.lean || 0;
+
+  // the shoulder sits up from the hip, tipped forward by `lean`
+  var shoulder = turn(hip.x, hip.y, BODY.torso, 180 - lean);
+  var head = turn(shoulder.x, shoulder.y, BODY.neck + BODY.headR, 180 - lean - (pose.head || 0));
+
+  var hands = pose.hands || null;
+  var wrists = pose.wrists || null;
+  var side = pose.elbow || -1;
+
+  function arm(i) {
+    var want = wrists
+      ? { x: wrists[i][0], y: wrists[i][1] }
+      : { x: shoulder.x + hands[i][0], y: shoulder.y + hands[i][1] };
+    var bend = middle(shoulder, want, BODY.upper, BODY.fore, side);
+    return { elbow: bend, wrist: bend.tip };
+  }
+
+  function leg(i) {
+    var want = { x: pose.ankles[i][0], y: pose.ankles[i][1] };
+    var bend = middle(hip, want, BODY.thigh, BODY.shin, 1);
+    return { knee: bend, ankle: bend.tip };
+  }
+
+  return {
+    hip: hip, shoulder: shoulder, head: head,
+    armA: arm(0), armB: arm(1),
+    legA: leg(0), legB: leg(1),
+    spread: pose.spread === undefined ? 5 : pose.spread
+  };
+}
+
+function n(v) { return Math.round(v * 10) / 10; }
+
+function bone(a, b, extra) {
+  return '<line x1="' + n(a.x) + '" y1="' + n(a.y) + '" x2="' + n(b.x) +
+         '" y2="' + n(b.y) + '"' + (extra || '') + '/>';
+}
+
+// ---------- the equipment ----------
+
+// a barbell, drawn across the hands
+function barbell(wristA, wristB) {
+  var y = (wristA.y + wristB.y) / 2;
+  var x1 = Math.min(wristA.x, wristB.x) - 30;
+  var x2 = Math.max(wristA.x, wristB.x) + 30;
+  var out = '<g class="rig-bar">';
+  out += '<line x1="' + n(x1) + '" y1="' + n(y) + '" x2="' + n(x2) + '" y2="' + n(y) + '"/>';
+  out += '<line x1="' + n(x1) + '" y1="' + n(y - 11) + '" x2="' + n(x1) + '" y2="' + n(y + 11) + '"/>';
+  out += '<line x1="' + n(x2) + '" y1="' + n(y - 11) + '" x2="' + n(x2) + '" y2="' + n(y + 11) + '"/>';
+  out += '<line x1="' + n(x1 + 6) + '" y1="' + n(y - 8) + '" x2="' + n(x1 + 6) + '" y2="' + n(y + 8) + '"/>';
+  out += '<line x1="' + n(x2 - 6) + '" y1="' + n(y - 8) + '" x2="' + n(x2 - 6) + '" y2="' + n(y + 8) + '"/>';
+  out += '</g>';
+  return out;
+}
+
+// one small dumbbell, lying along the forearm
+function dumbbell(wrist, elbow) {
+  var dx = wrist.x - elbow.x, dy = wrist.y - elbow.y;
+  var d = Math.sqrt(dx * dx + dy * dy) || 1;
+  var ux = dx / d, uy = dy / d;      // along the arm
+  var px = -uy, py = ux;             // across it
+  var out = '<g class="rig-dumbbell">';
+  out += '<line x1="' + n(wrist.x - px * 9) + '" y1="' + n(wrist.y - py * 9) +
+         '" x2="' + n(wrist.x + px * 9) + '" y2="' + n(wrist.y + py * 9) + '"/>';
+  out += '<line x1="' + n(wrist.x - px * 9 - ux * 4) + '" y1="' + n(wrist.y - py * 9 - uy * 4) +
+         '" x2="' + n(wrist.x - px * 9 + ux * 4) + '" y2="' + n(wrist.y - py * 9 + uy * 4) + '"/>';
+  out += '<line x1="' + n(wrist.x + px * 9 - ux * 4) + '" y1="' + n(wrist.y + py * 9 - uy * 4) +
+         '" x2="' + n(wrist.x + px * 9 + ux * 4) + '" y2="' + n(wrist.y + py * 9 + uy * 4) + '"/>';
+  out += '</g>';
+  return out;
+}
+
+// a low bench, for the lying-down movements
+function bench() {
+  return '<g class="rig-bench">'
+       + '<rect x="34" y="104" width="104" height="12"/>'
+       + '<line x1="46" y1="116" x2="46" y2="' + GROUND + '"/>'
+       + '<line x1="126" y1="116" x2="126" y2="' + GROUND + '"/>'
+       + '</g>';
+}
+
+// a post with a stack of weights, for the pulldown
+function cableFrame() {
+  var out = '<g class="rig-cable" stroke-width="4" opacity=".7">';
+  out += '<line x1="30" y1="26" x2="30" y2="' + GROUND + '" stroke-width="6"/>';
+  out += '<line x1="30" y1="26" x2="76" y2="26" stroke-width="6"/>';
+  for (var i = 0; i < 4; i++) {
+    out += '<rect x="14" y="' + (104 + i * 12) + '" width="32" height="9"/>';
+  }
+  out += '</g>';
+  return out;
+}
+
+// a line from the frame across to the hands
+function cableLine(fromX, fromY, to) {
+  return '<g class="rig-cable"><line x1="' + n(fromX) + '" y1="' + n(fromY) +
+         '" x2="' + n(to.x) + '" y2="' + n(to.y) + '"/></g>';
+}
+
+// ---------- one whole drawing ----------
+
+// Draw the body at one moment. `t` runs from 0 (start) to 1 (finish).
+function figure(art, t, gear) {
+  var a = art.start, b = art.end;
+
+  function mix(key, i, j) {
+    var u = a[key][i], v = b[key][i];
+    if (j === undefined) {
+      return [u[0] + (v[0] - u[0]) * t, u[1] + (v[1] - u[1]) * t];
+    }
+    return [u[i][j] + (v[i][j] - u[i][j]) * t, u[i + 1][j] + (v[i + 1][j] - u[i + 1][j]) * t];
+  }
+
+  // the hips, the lean and the feet slide from one pose to the other
+  var pose = {
+    hip: [a.hip[0] + (b.hip[0] - a.hip[0]) * t, a.hip[1] + (b.hip[1] - a.hip[1]) * t],
+    ankles: [
+      [a.ankles[0][0] + (b.ankles[0][0] - a.ankles[0][0]) * t, a.ankles[0][1] + (b.ankles[0][1] - a.ankles[0][1]) * t],
+      [a.ankles[1][0] + (b.ankles[1][0] - a.ankles[1][0]) * t, a.ankles[1][1] + (b.ankles[1][1] - a.ankles[1][1]) * t]
+    ],
+    lean: (a.lean || 0) + ((b.lean || 0) - (a.lean || 0)) * t,
+    head: (a.head || 0) + ((b.head || 0) - (a.head || 0)) * t,
+    elbow: a.elbow === undefined ? -1 : a.elbow,
+    spread: a.spread === undefined ? 5 : a.spread
+  };
+
+  if (a.wrists && b.wrists) {
+    pose.wrists = [
+      [a.wrists[0][0] + (b.wrists[0][0] - a.wrists[0][0]) * t, a.wrists[0][1] + (b.wrists[0][1] - a.wrists[0][1]) * t],
+      [a.wrists[1][0] + (b.wrists[1][0] - a.wrists[1][0]) * t, a.wrists[1][1] + (b.wrists[1][1] - a.wrists[1][1]) * t]
+    ];
+  } else {
+    pose.hands = [
+      [a.hands[0][0] + (b.hands[0][0] - a.hands[0][0]) * t, a.hands[0][1] + (b.hands[0][1] - a.hands[0][1]) * t],
+      [a.hands[1][0] + (b.hands[1][0] - a.hands[1][0]) * t, a.hands[1][1] + (b.hands[1][1] - a.hands[1][1]) * t]
+    ];
+  }
+
+  var j = joints(pose);
+  var far = j.spread;
+
+  // the far leg and the far arm sit a little behind and are paler,
+  // so the body reads as a body and not as a tangle of lines
+  var backLeg = { knee: { x: j.legA.knee.x - far, y: j.legA.knee.y },
+                  ankle: { x: j.legA.ankle.x - far, y: j.legA.ankle.y } };
+  var backArm = { elbow: { x: j.armA.elbow.x - far, y: j.armA.elbow.y },
+                  wrist: { x: j.armA.wrist.x - far, y: j.armA.wrist.y } };
+
+  // The body is drawn around the hip at y=72 and the floor at y=154.
+  // The whole picture is then slid down 30, which leaves room above
+  // the head for arms reaching straight up.
+  var out = '<svg viewBox="0 0 220 200" fill="none" stroke="currentColor" '
+          + 'stroke-width="9" stroke-linecap="round" stroke-linejoin="round">'
+          + '<g transform="translate(0,30)">';
+
+  // 1. what the body rests on, behind everything
+  if (art.rig === 'bench') out += bench();
+  if (art.rig === 'cable') out += cableFrame();
+
+  // 2. the far side of the body
+  out += '<g class="far" opacity=".34">';
+  out += bone(j.hip, backLeg.knee) + bone(backLeg.knee, backLeg.ankle);
+  out += bone(j.shoulder, backArm.elbow) + bone(backArm.elbow, backArm.wrist);
+  out += '</g>';
+
+  // 3. the middle of the body
+  out += bone(j.hip, j.shoulder, ' stroke-width="13"');
+  out += '<circle cx="' + n(j.head.x) + '" cy="' + n(j.head.y) + '" r="' + BODY.headR + '"/>';
+
+  // 4. the near side of the body
+  out += '<g class="near">';
+  out += bone(j.hip, j.legB.knee) + bone(j.legB.knee, j.legB.ankle);
+  out += bone(j.shoulder, j.armB.elbow) + bone(j.armB.elbow, j.armB.wrist);
+  out += '</g>';
+
+  // 5. the feet
+  out += '<g class="near">';
+  out += bone(j.legB.ankle, { x: j.legB.ankle.x + BODY.foot, y: GROUND }, ' stroke-width="8"');
+  out += '<g opacity=".34">' + bone(backLeg.ankle, { x: backLeg.ankle.x + BODY.foot, y: GROUND }, ' stroke-width="8"') + '</g>';
+  out += '</g>';
+
+  // 6. what the hands are holding
+  if (gear === 'gym') {
+    if (art.rig === 'bar') out += barbell(j.armB.wrist, j.armA.wrist);
+    if (art.rig === 'cable') {
+      out += cableLine(24, 40, j.armB.wrist);
+      out += barbell(j.armB.wrist, j.armA.wrist);
+    }
+  } else if (gear === 'dumbbell') {
+    out += dumbbell(j.armB.wrist, j.armB.elbow);
+    out += '<g opacity=".34">' + dumbbell(j.armA.wrist, j.armA.elbow) + '</g>';
+  }
+
+  // 7. the floor, drawn last so it sits in front of the feet
+  if (art.rig !== 'bench') {
+    out += '<line x1="14" y1="' + GROUND + '" x2="206" y2="' + GROUND +
+           '" stroke-width="3" opacity=".35"/>';
+  }
+
+  out += '</svg>';
+  return out;
+}
+
 
 var ART = {
 
-  // squat: the legs bend down towards the feet, and the body
-  // drops with them. Both hip ends land on the same spot.
-  "squat-barbell":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<g class="m m-squat" style="transform-origin:84px 122px">' +
-    '<path d="M100 70 L82 94 L84 122"/></g>' +
-    '<g class="m m-squat" style="transform-origin:116px 122px">' +
-    '<path d="M100 70 L118 94 L116 122"/></g>' +
-    '<g class="m m-down">' +
-    '<circle cx="100" cy="22" r="10"/>' +
-    '<path d="M100 32 V70"/>' +
-    '<path d="M100 42 L82 47 M100 42 L118 47"/>' +
-    '<path d="M66 47 H134"/>' +
-    '<circle cx="66" cy="47" r="8"/><circle cx="134" cy="47" r="8"/>' +
-    '</g>' +
-    '</svg>',
+  // ---------- squatting down and standing up ----------
 
-  "squat-bodyweight":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<path d="M58 124 H142"/>' +
-    '<g class="m m-squat" style="transform-origin:84px 122px">' +
-    '<path d="M100 70 L80 94 L84 122"/></g>' +
-    '<g class="m m-squat" style="transform-origin:116px 122px">' +
-    '<path d="M100 70 L120 94 L116 122"/></g>' +
-    '<g class="m m-down">' +
-    '<circle cx="100" cy="22" r="10"/>' +
-    '<path d="M100 32 V70"/>' +
-    '<path d="M100 44 H132"/>' +
-    '</g>' +
-    '</svg>',
+  "squat-barbell": {
+    rig: "bar",
+    start: { hip: [110, 72], ankles: [[104, 148], [116, 148]], hands: [[-11, -7], [-11, -7]], lean: 6 },
+    end:   { hip: [100, 108], ankles: [[100, 148], [118, 148]], hands: [[-13, -5], [-13, -5]], lean: 26 }
+  },
 
-  // hinge: the top half turns around the hip, so the body stands
-  // up and bends over again. The legs and the floor stay put.
-  "hinge-barbell":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<path d="M52 118 H150"/>' +
-    '<path d="M120 74 L126 108 M120 74 L108 108"/>' +
-    '<g class="m m-tilt" style="transform-origin:120px 74px">' +
-    '<circle cx="76" cy="46" r="10"/>' +
-    '<path d="M84 54 L120 74"/>' +
-    '<path d="M92 60 L92 108"/>' +
-    '<path d="M74 112 H132"/>' +
-    '<circle cx="74" cy="112" r="9"/><circle cx="132" cy="112" r="9"/>' +
-    '</g>' +
-    '</svg>',
+  "squat-bodyweight": {
+    rig: "none",
+    start: { hip: [110, 72], ankles: [[104, 148], [116, 148]], wrists: [[128, 60], [124, 68]], lean: 5 },
+    end:   { hip: [100, 108], ankles: [[100, 148], [118, 148]], wrists: [[136, 76], [132, 84]], lean: 24 }
+  },
 
-  "hinge-bodyweight":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<path d="M34 122 H166"/>' +
-    '<path d="M108 100 L134 74 L140 100"/>' +
-    '<g class="m m-tilt" style="transform-origin:108px 100px">' +
-    '<circle cx="52" cy="96" r="10"/>' +
-    '<path d="M62 100 H108"/>' +
-    '<path d="M62 100 L84 118 M62 100 L84 104"/>' +
-    '</g>' +
-    '</svg>',
+  // ---------- bending at the hips ----------
 
-  "lunge":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<path d="M52 122 H154"/>' +
-    '<g class="m m-squat" style="transform-origin:74px 120px">' +
-    '<path d="M100 72 L74 92 L74 120"/></g>' +
-    '<g class="m m-squat" style="transform-origin:138px 120px">' +
-    '<path d="M100 72 L132 96 L138 120"/></g>' +
-    '<g class="m m-down">' +
-    '<circle cx="100" cy="22" r="10"/>' +
-    '<path d="M100 32 V72"/>' +
-    '<path d="M100 44 L78 60 M100 44 L122 60"/>' +
-    '</g>' +
-    '</svg>',
+  "hinge-barbell": {
+    rig: "bar",
+    start: { hip: [96, 88], ankles: [[104, 148], [116, 148]], wrists: [[124, 112], [120, 118]], lean: 60 },
+    end:   { hip: [110, 72], ankles: [[104, 148], [116, 148]], wrists: [[112, 76], [108, 82]], lean: 6 }
+  },
 
-  "hip-thrust":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<path d="M40 60 H86 V112"/>' +
-    '<path d="M70 118 H150"/>' +
-    '<circle cx="132" cy="70" r="10"/>' +
-    '<g class="m m-tilt" style="transform-origin:126px 78px">' +
-    '<path d="M126 78 L96 92"/>' +
-    '<path d="M96 92 L74 96 M96 92 L92 116"/>' +
-    '</g>' +
-    '</svg>',
+  "hinge-bodyweight": {
+    rig: "none",
+    start: { hip: [96, 88], ankles: [[104, 148], [116, 148]], hands: [[-6, 30], [-6, 30]], lean: 60 },
+    end:   { hip: [110, 72], ankles: [[104, 148], [116, 148]], hands: [[-4, 34], [-4, 34]], lean: 6 }
+  },
 
-  // calf raise: the whole body lifts up on the toes, floor stays put
-  "calf-raise":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<path d="M84 124 H126"/>' +
-    '<g class="m m-up">' +
-    '<circle cx="100" cy="20" r="10"/>' +
-    '<path d="M100 30 V74"/>' +
-    '<path d="M100 42 L76 58 M100 42 L124 58"/>' +
-    '<path d="M100 74 L92 108 L94 120 M100 74 L110 108 L112 120"/>' +
-    '<path d="M64 112 H136"/>' +
-    '</g>' +
-    '</svg>',
+  // ---------- one leg forward, one leg back ----------
 
-  // press: the arms and the bar push away and come back.
-  // The arm starts a little below the shoulder, so it stays
-  // joined to the body at the top of the move.
-  "press-flat":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<path d="M28 104 H172"/>' +
-    '<path d="M44 104 V126 M156 104 V126"/>' +
-    '<circle cx="66" cy="86" r="10"/>' +
-    '<path d="M78 90 H146"/>' +
-    '<g class="m m-up">' +
-    '<path d="M96 100 V58 M126 100 V58"/>' +
-    '<path d="M62 54 H152"/>' +
-    '<circle cx="62" cy="54" r="8"/><circle cx="152" cy="54" r="8"/>' +
-    '</g>' +
-    '</svg>',
+  "lunge": {
+    rig: "none",
+    start: { hip: [110, 72], ankles: [[104, 148], [116, 148]], hands: [[-8, 30], [-8, 30]], lean: 4 },
+    end:   { hip: [104, 98], ankles: [[74, 142], [136, 148]], hands: [[-8, 28], [-8, 28]], lean: 10, spread: 2 }
+  },
 
-  "press-incline":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<path d="M30 122 L96 44"/>' +
-    '<path d="M96 44 H150"/>' +
-    '<circle cx="88" cy="58" r="10"/>' +
-    '<path d="M96 66 L138 96"/>' +
-    '<g class="m m-up">' +
-    '<path d="M113 84 L108 40 M133 98 L128 54"/>' +
-    '<path d="M92 34 H150"/>' +
-    '<circle cx="92" cy="34" r="8"/><circle cx="150" cy="34" r="8"/>' +
-    '</g>' +
-    '</svg>',
+  // ---------- hips up off the floor ----------
 
-  "press-overhead":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<circle cx="100" cy="52" r="10"/>' +
-    '<path d="M100 62 V100"/>' +
-    '<path d="M100 100 L88 122 M100 100 L112 122"/>' +
-    '<path d="M72 126 H128"/>' +
-    '<g class="m m-up">' +
-    '<path d="M100 82 L82 48 M100 82 L118 48"/>' +
-    '<path d="M64 40 H136"/>' +
-    '<circle cx="64" cy="40" r="8"/><circle cx="136" cy="40" r="8"/>' +
-    '</g>' +
-    '</svg>',
+  "hip-thrust": {
+    rig: "bench",
+    start: { hip: [118, 116], ankles: [[142, 148], [146, 148]], hands: [[-4, 14], [-4, 14]], lean: -68, spread: 3 },
+    end:   { hip: [118, 94], ankles: [[142, 148], [146, 148]], hands: [[-4, 14], [-4, 14]], lean: -96, spread: 3 }
+  },
 
-  // push-up: the body lowers towards the floor, the arm and the
-  // floor stay still, so the hand never goes through the ground.
-  "push-up":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<path d="M40 118 H172"/>' +
-    '<path d="M80 70 L74 112"/>' +
-    '<g class="m m-down">' +
-    '<circle cx="56" cy="72" r="10"/>' +
-    '<path d="M66 78 L140 100"/>' +
-    '<path d="M140 100 L146 116 M140 100 L136 116"/>' +
-    '</g>' +
-    '</svg>',
+  // ---------- up on the toes ----------
 
-  "row-horizontal":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<circle cx="72" cy="44" r="10"/>' +
-    '<path d="M82 52 L118 74"/>' +
-    '<path d="M118 74 L126 108 M118 74 L104 108"/>' +
-    '<g class="m m-up">' +
-    '<path d="M96 71 L94 96"/>' +
-    '<path d="M66 98 H132"/>' +
-    '<circle cx="66" cy="98" r="9"/><circle cx="132" cy="98" r="9"/>' +
-    '</g>' +
-    '</svg>',
+  "calf-raise": {
+    rig: "none",
+    start: { hip: [110, 72], ankles: [[104, 148], [116, 148]], wrists: [[104, 82], [116, 82]], lean: 2 },
+    end:   { hip: [110, 62], ankles: [[104, 148], [116, 148]], wrists: [[104, 72], [116, 72]], lean: 2 }
+  },
 
-  "pulldown-vertical":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<circle cx="100" cy="50" r="10"/>' +
-    '<path d="M100 60 V96"/>' +
-    '<path d="M100 96 L82 118 M100 96 L118 118"/>' +
-    '<path d="M62 122 H138"/>' +
-    '<g class="m m-down">' +
-    '<path d="M100 72 L74 44 M100 72 L126 44"/>' +
-    '<path d="M56 34 H144"/>' +
-    '</g>' +
-    '</svg>',
+  // ---------- lying on a bench, pushing away ----------
 
-  // curl: the forearms turn up around the elbows and the bar
-  // rises with them. Both elbows are the turning points.
-  "curl":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<circle cx="100" cy="22" r="10"/>' +
-    '<path d="M100 32 V78"/>' +
-    '<path d="M100 46 L74 62 M100 46 L126 62"/>' +
-    '<g class="m m-lift"><path d="M84 90 H116"/></g>' +
-    '<g class="m m-curl" style="transform-origin:74px 62px">' +
-    '<path d="M74 62 L74 88"/></g>' +
-    '<g class="m m-curr" style="transform-origin:126px 62px">' +
-    '<path d="M126 62 L126 88"/></g>' +
-    '<path d="M100 78 L88 104 L88 124 M100 78 L112 104 L112 124"/>' +
-    '</svg>',
+  "press-flat": {
+    rig: "bench",
+    start: { hip: [120, 110], ankles: [[150, 148], [156, 148]], wrists: [[146, 84], [150, 90]], lean: -80, spread: 3 },
+    end:   { hip: [120, 110], ankles: [[150, 148], [156, 148]], wrists: [[146, 46], [150, 52]], lean: -80, spread: 3 }
+  },
 
-  "triceps-extension":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<circle cx="100" cy="22" r="10"/>' +
-    '<path d="M100 32 V78"/>' +
-    '<path d="M100 44 L84 58"/>' +
-    '<path d="M100 44 L120 62"/>' +
-    '<path d="M60 30 V96"/>' +
-    '<path d="M100 78 L88 104 L88 124 M100 78 L112 104 L112 124"/>' +
-    '<g class="m m-tilt" style="transform-origin:120px 62px">' +
-    '<path d="M120 62 L120 92"/>' +
-    '</g>' +
-    '</svg>',
+  "press-incline": {
+    rig: "bench",
+    start: { hip: [122, 112], ankles: [[150, 148], [156, 148]], wrists: [[140, 76], [144, 82]], lean: -62, spread: 3 },
+    end:   { hip: [122, 112], ankles: [[150, 148], [156, 148]], wrists: [[128, 40], [132, 46]], lean: -62, spread: 3 }
+  },
 
-  // the next three: each arm turns around its own shoulder.
-  // The left arm goes one way, the right arm goes the other way.
-  "raise-side":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<circle cx="100" cy="24" r="10"/>' +
-    '<path d="M100 34 V80"/>' +
-    '<g class="m m-tiltb" style="transform-origin:100px 46px">' +
-    '<path d="M100 46 H52"/><path d="M52 46 V60"/>' +
-    '<circle cx="52" cy="68" r="7"/>' +
-    '</g>' +
-    '<g class="m m-tilt" style="transform-origin:100px 46px">' +
-    '<path d="M100 46 H148"/><path d="M148 46 V60"/>' +
-    '<circle cx="148" cy="68" r="7"/>' +
-    '</g>' +
-    '<path d="M100 80 L88 106 L88 126 M100 80 L112 106 L112 126"/>' +
-    '</svg>',
+  // ---------- standing, pushing up over the head ----------
 
-  "fly-rear":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<circle cx="78" cy="50" r="10"/>' +
-    '<path d="M88 58 L120 78"/>' +
-    '<path d="M120 78 L126 110 M120 78 L108 110"/>' +
-    '<g class="m m-tiltb" style="transform-origin:100px 66px">' +
-    '<path d="M100 66 L62 76"/><circle cx="56" cy="78" r="7"/>' +
-    '</g>' +
-    '<g class="m m-tilt" style="transform-origin:100px 66px">' +
-    '<path d="M100 66 L138 76"/><circle cx="144" cy="78" r="7"/>' +
-    '</g>' +
-    '</svg>',
+  "press-overhead": {
+    rig: "none",
+    start: { hip: [110, 72], ankles: [[104, 148], [116, 148]], wrists: [[112, 44], [118, 48]], lean: 2 },
+    end:   { hip: [110, 72], ankles: [[104, 148], [116, 148]], wrists: [[110, 6], [116, 10]], lean: 0 }
+  },
 
-  "fly-chest":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<path d="M28 104 H172"/>' +
-    '<path d="M44 104 V126 M156 104 V126"/>' +
-    '<circle cx="66" cy="86" r="10"/>' +
-    '<path d="M78 90 H146"/>' +
-    '<g class="m m-tiltb" style="transform-origin:100px 90px">' +
-    '<path d="M100 90 L64 62"/><circle cx="60" cy="58" r="7"/>' +
-    '</g>' +
-    '<g class="m m-tilt" style="transform-origin:126px 90px">' +
-    '<path d="M126 90 L162 62"/><circle cx="166" cy="58" r="7"/>' +
-    '</g>' +
-    '</svg>',
+  // ---------- the floor, pushing away ----------
 
-  // plank: a hold, so the body only breathes a little
-  "plank-core":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<path d="M38 118 H176"/>' +
-    '<g class="m m-hold">' +
-    '<circle cx="52" cy="70" r="10"/>' +
-    '<path d="M62 76 L146 88"/>' +
-    '<path d="M74 80 L70 112"/>' +
-    '<path d="M146 88 L152 114 M146 88 L140 114"/>' +
-    '</g>' +
-    '</svg>',
+  "push-up": {
+    rig: "none",
+    start: { hip: [118, 128], ankles: [[176, 146], [180, 148]], wrists: [[74, 140], [78, 144]], lean: -76, spread: 3 },
+    end:   { hip: [118, 104], ankles: [[176, 146], [180, 148]], wrists: [[74, 140], [78, 144]], lean: -76, spread: 3 }
+  },
 
-  // crunch: the top half curls up around the hips, the legs stay
-  "crunch-core":
-    '<svg viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round">' +
-    '<path d="M30 106 H170"/>' +
-    '<path d="M124 100 L150 92 L156 106"/>' +
-    '<g class="m m-tilt" style="transform-origin:124px 100px">' +
-    '<circle cx="72" cy="72" r="10"/>' +
-    '<path d="M82 78 L124 100"/>' +
-    '<path d="M100 84 L92 62 M100 84 L112 66"/>' +
-    '</g>' +
-    '</svg>'
+  // ---------- pulling towards you ----------
+
+  "row-horizontal": {
+    rig: "bar",
+    start: { hip: [96, 90], ankles: [[104, 148], [116, 148]], wrists: [[128, 118], [124, 124]], lean: 58 },
+    end:   { hip: [96, 90], ankles: [[104, 148], [116, 148]], wrists: [[120, 96], [116, 102]], lean: 58 }
+  },
+
+  "pulldown-vertical": {
+    rig: "cable",
+    start: { hip: [116, 72], ankles: [[108, 148], [120, 148]], wrists: [[128, 24], [132, 30]], lean: 4 },
+    end:   { hip: [116, 72], ankles: [[108, 148], [120, 148]], wrists: [[124, 56], [128, 62]], lean: 4 }
+  },
+
+  // ---------- arms only ----------
+
+  "curl": {
+    rig: "none",
+    start: { hip: [110, 72], ankles: [[104, 148], [116, 148]], hands: [[-4, 46], [-4, 46]], lean: 2 },
+    end:   { hip: [110, 72], ankles: [[104, 148], [116, 148]], hands: [[16, 16], [16, 16]], lean: 2 }
+  },
+
+  "triceps-extension": {
+    rig: "none",
+    start: { hip: [110, 72], ankles: [[104, 148], [116, 148]], hands: [[-6, -26], [-6, -26]], lean: 2 },
+    end:   { hip: [110, 72], ankles: [[104, 148], [116, 148]], hands: [[-8, -46], [-8, -46]], lean: 2 }
+  },
+
+  "raise-side": {
+    rig: "none",
+    start: { hip: [110, 72], ankles: [[104, 148], [116, 148]], hands: [[-4, 46], [-4, 46]], lean: 2 },
+    end:   { hip: [110, 72], ankles: [[104, 148], [116, 148]], hands: [[44, 22], [44, 26]], lean: 2 }
+  },
+
+  "fly-rear": {
+    rig: "none",
+    start: { hip: [96, 88], ankles: [[104, 148], [116, 148]], hands: [[-4, 44], [-4, 44]], lean: 58 },
+    end:   { hip: [96, 88], ankles: [[104, 148], [116, 148]], hands: [[-46, 20], [-46, 24]], lean: 58 }
+  },
+
+  "fly-chest": {
+    rig: "bench",
+    start: { hip: [120, 110], ankles: [[150, 148], [156, 148]], wrists: [[118, 74], [122, 80]], lean: -80, spread: 3 },
+    end:   { hip: [120, 110], ankles: [[150, 148], [156, 148]], wrists: [[146, 62], [150, 68]], lean: -80, spread: 3 }
+  },
+
+  // ---------- the middle of the body ----------
+
+  "plank-core": {
+    rig: "none",
+    start: { hip: [118, 126], ankles: [[176, 146], [180, 148]], wrists: [[74, 144], [78, 148]], lean: -76, spread: 3 },
+    end:   { hip: [118, 122], ankles: [[176, 146], [180, 148]], wrists: [[74, 144], [78, 148]], lean: -76, spread: 3 }
+  },
+
+  "crunch-core": {
+    rig: "none",
+    start: { hip: [120, 138], ankles: [[160, 146], [164, 148]], hands: [[-6, -30], [-6, -30]], lean: -88, spread: 3 },
+    end:   { hip: [120, 138], ankles: [[160, 146], [164, 148]], hands: [[-16, -26], [-16, -26]], lean: -58, spread: 3 }
+  }
 
 };
 
