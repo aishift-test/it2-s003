@@ -9,7 +9,8 @@
 var appState = {
   profile: {},   // what you typed in the form
   plan: null,    // the week we build for you
-  done: {},      // which days you have ticked off
+  moves: {},     // which exercises you have ticked, day by day
+  done: {},      // which days are finished (every exercise in them ticked)
   lastDay: 0     // which day to jump back to
 };
 
@@ -419,7 +420,90 @@ function prescribe(ex, p) {
 }
 
 
-// ---------- 10. drawing the week ----------
+// ---------- 10. ticking one exercise at a time ----------
+//
+// appState.moves looks like { d0: [0, 2, 5] }.
+// "d0" is the first day of your week, and the numbers are the
+// exercises you have ticked in it.
+//
+// A whole day counts as done only when every exercise in it is ticked.
+// That is what fills the bar above the week, and what the tracker
+// writes into your diary.
+
+function movesFor(day) {
+  return appState.moves['d' + day] || [];
+}
+
+function moveTicked(day, i) {
+  return movesFor(day).indexOf(i) >= 0;
+}
+
+// Tick or untick one exercise.
+function tickMove(day, i, on) {
+  var list = movesFor(day).slice();
+  var at = list.indexOf(i);
+  if (on && at < 0) list.push(i);
+  if (!on && at >= 0) list.splice(at, 1);
+  appState.moves['d' + day] = list;
+}
+
+// Tick or untick every exercise in one day, all at once.
+function setDayTicks(day, on) {
+  if (!appState.plan) return;
+  var list = appState.plan.days[day].exercises;
+  var all = [];
+  if (on) {
+    for (var i = 0; i < list.length; i++) all.push(i);
+  }
+  appState.moves['d' + day] = all;
+}
+
+function dayDone(day) {
+  if (!appState.plan) return false;
+  var list = appState.plan.days[day].exercises;
+  if (!list.length) return false;
+  for (var i = 0; i < list.length; i++) {
+    if (!moveTicked(day, i)) return false;
+  }
+  return true;
+}
+
+// Work out which days are finished, and save the ticks.
+function syncDone() {
+  if (!appState.plan) return;
+  for (var d = 0; d < appState.plan.days.length; d++) {
+    if (dayDone(d)) appState.done['d' + d] = true;
+    else delete appState.done['d' + d];
+  }
+  saveDone();
+  saveMoves();
+}
+
+// "3 of 6 done"
+function countText(day) {
+  var list = appState.plan.days[day].exercises;
+  var done = 0;
+  for (var i = 0; i < list.length; i++) {
+    if (moveTicked(day, i)) done++;
+  }
+  if (done === list.length) return 'All ' + list.length + ' done. Nice work.';
+  return done + ' of ' + list.length + ' done';
+}
+
+// Redraw the tick boxes of one day, without redrawing the whole week.
+function repaintDay(day) {
+  var list = appState.plan.days[day].exercises;
+  for (var i = 0; i < list.length; i++) {
+    var box = document.querySelector('.move-tick[data-day="' + day + '"][data-tick="' + i + '"]');
+    if (!box) continue;
+    var on = moveTicked(day, i);
+    box.setAttribute('aria-pressed', on ? 'true' : 'false');
+    box.parentNode.classList.toggle('is-ticked', on);
+  }
+}
+
+
+// ---------- 10b. drawing the week ----------
 
 function renderWeek() {
   var p = appState.profile;
@@ -469,24 +553,38 @@ function renderWeek() {
       if (dose.perSide) doseText = doseText + ' per side';
       doseText = doseText + ' &middot; rest ' + dose.rest + 's';
 
-      html += '<li><button class="move" type="button" data-id="' + ex.id + '">';
+      var ticked = moveTicked(d, i);
+
+      html += '<li><div class="move' + (ticked ? ' is-ticked' : '') + '">';
+
+      // the left part opens the guide
+      html += '<button class="move-open" type="button" data-id="' + ex.id + '">';
       html += '<span class="move-num">' + (i + 1) + '</span>';
       html += '<span class="move-text">';
       html += '<span class="move-name">' + ex.name + '</span>';
       html += '<span class="move-dose">' + doseText + '</span>';
       html += '</span>';
       html += '<span class="move-go" aria-hidden="true">&rsaquo;</span>';
-      html += '</button></li>';
+      html += '</button>';
+
+      // the box on the right ticks just this one exercise
+      html += '<button class="move-tick" type="button" data-day="' + d + '" data-tick="' + i + '"'
+            + ' aria-pressed="' + (ticked ? 'true' : 'false') + '"'
+            + ' aria-label="Tick ' + ex.name + '">'
+            + '<span aria-hidden="true">&#10003;</span></button>';
+
+      html += '</div></li>';
     }
 
     html += '</ol>';
     html += '<p class="tiny">' + COOLDOWN + '</p>';
-    html += '<button class="done' + (isDone ? ' is-done' : '') + '" type="button" data-day="' + d + '">'
-          + (isDone ? 'Done' : 'Mark as done') + '</button>';
+    html += '<p class="day-count' + (isDone ? ' is-all' : '') + '" id="day-count-' + d + '">'
+          + countText(d) + '</p>';
     html += '</article>';
   }
 
-  html += '<p class="tiny screen-only">Tap any exercise to see how to do it.</p>';
+  html += '<p class="tiny screen-only">Tap an exercise to see how to do it. '
+        + 'Tap the box on its right when you have finished it.</p>';
   html += '<div class="actions">';
   html += '<button class="btn2" id="print-btn" type="button">Print my plan</button>';
   html += '<button class="btn2" id="download-btn" type="button">Download my plan</button>';
@@ -739,6 +837,14 @@ document.getElementById('plan-form').addEventListener('submit', function (event)
   errorBox.classList.add('hidden');
   appState.profile = p;
   appState.plan = buildWeek(p);
+
+  // A new plan has different exercises in it, so the old ticks no
+  // longer mean anything. Start them clean.
+  appState.moves = {};
+  appState.done = {};
+  saveMoves();
+  saveDone();
+
   saveProfile();
   showResults();
 });
@@ -749,22 +855,31 @@ document.getElementById('plan-form').addEventListener('submit', function (event)
 // The week is drawn after the page loads, so we listen on the whole
 // results box instead of on each button.
 document.getElementById('results-body').addEventListener('click', function (event) {
-  var move = event.target.closest ? event.target.closest('.move') : null;
-  if (move) {
-    openGuide(move.getAttribute('data-id'));
+  // the tick box on the right of one exercise
+  var tick = event.target.closest ? event.target.closest('.move-tick') : null;
+  if (tick) {
+    var day = parseInt(tick.getAttribute('data-day'), 10);
+    var i = parseInt(tick.getAttribute('data-tick'), 10);
+    appState.lastDay = day;
+
+    // Ticking a workout always means today, so the diary gets the
+    // right date even if you were reading another day a moment ago.
+    if (typeof resetView === 'function') resetView();
+
+    tickMove(day, i, !moveTicked(day, i));
+    syncDone();
+    repaintDay(day);
+    updateProgress();
+
+    // tell the tracker, so the month report counts it
+    if (typeof recordWorkout === 'function') recordWorkout(day, !!appState.done['d' + day]);
     return;
   }
 
-  var done = event.target.closest ? event.target.closest('.done') : null;
-  if (done) {
-    var day = parseInt(done.getAttribute('data-day'), 10);
-    appState.lastDay = day;
-
-    // The tracker writes the tick in two places at once: this week's
-    // progress, and today's date in your diary. That is what lets the
-    // month report count your workouts.
-    if (typeof resetView === 'function') resetView();
-    toggleWorkout(day);
+  // anywhere else on the row opens the guide
+  var move = event.target.closest ? event.target.closest('.move-open') : null;
+  if (move) {
+    openGuide(move.getAttribute('data-id'));
     return;
   }
 
@@ -797,6 +912,13 @@ function updateProgress() {
   for (var d = 0; d < total; d++) {
     var card = document.getElementById('day-' + d);
     if (card) card.classList.toggle('is-done', !!appState.done['d' + d]);
+
+    // and the line under the exercises says how far you got
+    var count = document.getElementById('day-count-' + d);
+    if (count) {
+      count.textContent = countText(d);
+      count.classList.toggle('is-all', !!appState.done['d' + d]);
+    }
   }
 }
 
@@ -805,6 +927,7 @@ function updateProgress() {
 
 var PROFILE_KEY = 'gymPlannerProfile';
 var DONE_KEY = 'gymPlannerDone';
+var MOVES_KEY = 'gymPlannerMoves';
 
 function saveProfile() {
   try {
@@ -820,14 +943,22 @@ function saveDone() {
   } catch (e) {}
 }
 
+function saveMoves() {
+  try {
+    localStorage.setItem(MOVES_KEY, JSON.stringify(appState.moves));
+  } catch (e) {}
+}
+
 function loadSaved() {
   var saved = null;
   try {
     saved = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
     appState.done = JSON.parse(localStorage.getItem(DONE_KEY) || '{}');
+    appState.moves = JSON.parse(localStorage.getItem(MOVES_KEY) || '{}');
   } catch (e) {
     saved = null;
     appState.done = {};
+    appState.moves = {};
   }
 
   if (!saved) return false;
@@ -836,6 +967,16 @@ function loadSaved() {
   appState.profile = saved;
   fillForm(saved);
   appState.plan = buildWeek(saved);
+
+  // An older saved week only knew about whole days, not single
+  // exercises. If a day was done, tick everything in it.
+  for (var d = 0; d < appState.plan.days.length; d++) {
+    if (appState.done['d' + d] && !appState.moves['d' + d]) {
+      setDayTicks(d, true);
+    }
+  }
+  syncDone();
+
   showResults();
   return true;
 }

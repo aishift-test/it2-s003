@@ -1042,35 +1042,33 @@ document.getElementById('progress-body').addEventListener('click', function (eve
 // day on the Today tab a moment ago.
 function resetView() { viewDate = new Date(); }
 
-function toggleWorkout(day) {
-  var key = dateKey(viewDate);
-  var rec = editDay(key);
-
+// The planner tells us when a day became done, or stopped being done.
+// We write that into the diary for the day you are looking at.
+function recordWorkout(day, on) {
+  var rec = editDay(dateKey(viewDate));
   var at = rec.workouts.indexOf(day);
-  if (at >= 0) rec.workouts.splice(at, 1);
-  else rec.workouts.push(day);
 
-  // keep the week on the Plan tab in step
-  if (at >= 0) delete appState.done['d' + day];
-  else appState.done['d' + day] = true;
-  if (typeof saveDone === 'function') saveDone();
+  if (on && at < 0) rec.workouts.push(day);
+  if (!on && at >= 0) rec.workouts.splice(at, 1);
 
   saveLog();
 
-  // redraw whichever of the two screens you can see
   if (!document.getElementById('screen-today').classList.contains('hidden')) {
     renderToday();
   }
+}
 
-  if (appState.plan && typeof updateProgress === 'function') {
-    updateProgress();
-    var btn = document.querySelector('.done[data-day="' + day + '"]');
-    if (btn) {
-      var on = !!appState.done['d' + day];
-      btn.textContent = on ? 'Done' : 'Mark as done';
-      btn.classList.toggle('is-done', on);
-    }
-  }
+// Tapping a workout on the Today tab ticks every exercise in it.
+// Tapping it again clears them all.
+function toggleWorkout(day) {
+  var on = !appState.done['d' + day];
+
+  setDayTicks(day, on);
+  syncDone();
+  repaintDay(day);
+
+  if (typeof updateProgress === 'function') updateProgress();
+  recordWorkout(day, on);
 }
 
 
