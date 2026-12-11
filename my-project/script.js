@@ -24,6 +24,12 @@ function showScreen(id) {
   document.getElementById(id).classList.remove('hidden');
   window.scrollTo(0, 0);
 
+  // remember which screen we are on, so printing knows what to print
+  document.body.className = 'on-' + id;
+
+  // light up the right tab along the top
+  if (typeof updateTabs === 'function') updateTabs(id);
+
   // stop redrawing the moving picture once you leave that screen
   if (id !== 'screen-guide' && typeof stopArt === 'function') stopArt();
 }
@@ -751,19 +757,14 @@ document.getElementById('results-body').addEventListener('click', function (even
 
   var done = event.target.closest ? event.target.closest('.done') : null;
   if (done) {
-    var day = done.getAttribute('data-day');
-    appState.lastDay = parseInt(day, 10);
+    var day = parseInt(done.getAttribute('data-day'), 10);
+    appState.lastDay = day;
 
-    // Tick it, or untick it.
-    if (appState.done['d' + day]) delete appState.done['d' + day];
-    else appState.done['d' + day] = true;
-
-    var isDone = !!appState.done['d' + day];
-    done.textContent = isDone ? 'Done' : 'Mark as done';
-    done.classList.toggle('is-done', isDone);
-
-    updateProgress();
-    saveDone();
+    // The tracker writes the tick in two places at once: this week's
+    // progress, and today's date in your diary. That is what lets the
+    // month report count your workouts.
+    if (typeof resetView === 'function') resetView();
+    toggleWorkout(day);
     return;
   }
 
