@@ -1,0 +1,138 @@
+/* ============================================================
+   Hassan's Dream Movie Project
+   The look, for now: a dark cinema. Almost black, warm cream
+   words, and one gold. Big heavy capitals, like a title card.
+   Built for phones first.
+   ============================================================ */
+
+:root {
+  --night:  #0b0b0f;   /* the room, when the lights go down */
+  --cream:  #f2efe6;   /* the words */
+  --gold:   #e2b33c;   /* the one bright colour */
+  --dim:    #9a9789;   /* the quiet words */
+  --line:   #2a2a30;   /* thin lines */
+
+  --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas,
+          "Liberation Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 22px 60px;
+}
+
+/* ---------- the strip of film at the top ---------- */
+
+/* Two rows of little holes, with a dark band between them.
+   drawn with repeating gradients, so there is no picture to load. */
+.strip {
+  height: 46px;
+  margin-bottom: 54px;
+  background-color: #14141a;
+  background-image:
+    repeating-linear-gradient(90deg,
+      transparent 0 10px, var(--gold) 10px 22px, transparent 22px 32px),
+    repeating-linear-gradient(90deg,
+      transparent 0 10px, var(--gold) 10px 22px, transparent 22px 32px);
+  background-size: 100% 12px, 100% 12px;
+  background-position: 0 7px, 0 27px;
+  background-repeat: no-repeat;
+  border-bottom: 2px solid var(--line);
+}
+
+/* ---------- the title card ---------- */
+
+.kicker {
+  margin: 0 0 20px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+h1 {
+  margin: 0 0 26px;
+  font-size: 44px;
+  font-weight: 900;
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+h1 em {
+  font-style: normal;
+  color: var(--gold);
+}
+
+.lede {
+  margin: 0 0 34px;
+  font-size: 17px;
+  color: #d7d3c7;
+  max-width: 46ch;
+}
+
+/* ---------- the card ---------- */
+
+.card {
+  padding: 24px 22px 10px;
+  background: #121218;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--gold);
+}
+
+.card h2 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.card p {
+  margin: 0 0 16px;
+  color: #cfcbbf;
+  font-size: 15px;
+}
+
+.tiny {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: .04em;
+  color: var(--dim);
+}
+
+.note {
+  margin: 44px 0 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: #45454e;
+}
+
+/* ---------- wider screens ---------- */
+
+@media (min-width: 700px) {
+  h1 { font-size: 64px; }
+  .strip { height: 56px; }
+  .wrap { padding-bottom: 80px; }
+}
