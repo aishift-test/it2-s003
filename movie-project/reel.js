@@ -147,9 +147,9 @@ function frameAt(t) {
   } else if (t < 18) {
     /* 11.5-18  The eyes open. Close on his head, then pull back. */
     f.heroX = 34;
-    f.zoom = kf(t, [[11.5, 4.9], [14.2, 3.6], [18, 2.00]]);
+    f.zoom = kf(t, [[11.5, 6.4], [14.2, 4.4], [18, 2.06]]);
     f.fx = 34;
-    f.fy = kf(t, [[11.5, 985], [14.2, 1010], [18, 1215]]);
+    f.fy = kf(t, [[11.5, 1000], [14.2, 1030], [18, 1240]]);
     f.lookAtHead = true;
 
   } else if (t < 25) {
@@ -411,16 +411,36 @@ function heroParts(t, pose) {
     var tx = shLx + (shRx - shLx) * u;
     topPts.push([tx, shY - 6 + 8 * Math.sin(u * 3.1)]);
     /* Each strip of the cape moves on its own little wave. */
-    var wave = Math.sin(t * (2.1 + wind * 1.2) + u * 5.2) * (12 + 30 * wind);
-    var bx = tx * (1 + spread * 1.45)
-           + drift * 190 * (1 - Math.abs(u - 0.5) * 0.8) + wave;
-    var by = 30 + spread * 150 + pose.cape.len * 230
-           + Math.sin(t * (1.5 + wind * 0.8) + u * 4.3) * (16 + 34 * wind);
+    var wave = Math.sin(t * (2.1 + wind * 1.2) + u * 5.2) * (7 + 15 * wind);
+    var bx = tx * (1 + spread * 0.85)
+           + drift * 200 * (1 - Math.abs(u - 0.5) * 0.8) + wave;
+    var by = 10 + spread * 60 + pose.cape.len * 70
+           + Math.sin(t * (1.5 + wind * 0.8) + u * 4.3) * (8 + 16 * wind);
     botPts.push([bx, by]);
   }
   p.moveTo(topPts[0][0], topPts[0][1]);
   for (i = 1; i < N; i++) { p.lineTo(topPts[i][0], topPts[i][1]); }
+
+  /* Down the right hand side. It bows outwards, so the cape
+     hangs like cloth instead of being a straight sided box. */
+  var s;
+  for (s = 1; s <= 4; s++) {
+    var u2 = s / 4;
+    p.lineTo(
+      shRx + (botPts[N - 1][0] - shRx) * Math.pow(u2, 0.65) + spread * 45 * Math.sin(u2 * 3.14),
+      shY + (botPts[N - 1][1] - shY) * u2
+    );
+  }
+  /* Across the bottom, right to left. */
   for (i = N - 1; i >= 0; i--) { p.lineTo(botPts[i][0], botPts[i][1]); }
+  /* Back up the left hand side. */
+  for (s = 4; s >= 1; s--) {
+    var u3 = s / 4;
+    p.lineTo(
+      shLx + (botPts[0][0] - shLx) * Math.pow(u3, 0.65) - spread * 45 * Math.sin(u3 * 3.14),
+      shY + (botPts[0][1] - shY) * u3
+    );
+  }
   p.closePath();
   parts.push(p);
 
@@ -557,8 +577,13 @@ function drawHero(f, grade, pose) {
   heroCtx.fillStyle = g;
   heroCtx.fillRect(0, 0, W, H);
 
+  /* The camera is already baked into heroLayer, so it must go
+     onto the picture as it is, with no camera of its own. */
+  DC.save();
+  DC.setTransform(1, 0, 0, 1, 0, 0);
+  DC.globalCompositeOperation = 'source-over';
+
   /* Lay the bright shape down first - the glow will pick it up. */
-  heroCtx.globalCompositeOperation = 'source-over';
   DC.drawImage(heroLayer, 0, 0);
 
   /* Turn the same shape black, and lay it on top, pushed to the
@@ -568,8 +593,9 @@ function drawHero(f, grade, pose) {
   heroCtx.fillStyle = '#04050a';
   heroCtx.fillRect(0, 0, W, H);
   heroCtx.globalCompositeOperation = 'source-over';
-  var off = Math.max(9, Math.min(26, 15 * f.zoom / 2.2)) * S;
+  var off = clamp(9 * f.zoom, 11, 30) * S;
   DC.drawImage(heroLayer, off, off * 0.72);
+  DC.restore();
 }
 
 /* ============================================================
@@ -583,42 +609,45 @@ var emberSprites = {};   /* the little round lights, drawn once */
 function buildCity() {
   var r = makeRandom(4242), x, w, h;
 
+  /* Far away, so the towers are small. */
   cityPathFar = new Path2D();
-  cityPathFar.moveTo(-400, 1560);
+  cityPathFar.moveTo(-400, HORIZON_Y);
   x = -400;
   while (x < 1500) {
-    w = 46 + r() * 70; h = 110 + r() * 210;
-    cityPathFar.lineTo(x, 1560 - h);
-    cityPathFar.lineTo(x + w, 1560 - h);
-    x += w + 8 + r() * 22;
+    w = 34 + r() * 52; h = 50 + r() * 150;
+    cityPathFar.lineTo(x, HORIZON_Y - h);
+    cityPathFar.lineTo(x + w, HORIZON_Y - h);
+    x += w + 8 + r() * 26;
   }
-  cityPathFar.lineTo(1500, 1560);
+  cityPathFar.lineTo(1500, HORIZON_Y);
   cityPathFar.closePath();
 
+  /* Nearer, so the towers are taller. */
   cityPath = new Path2D();
-  cityPath.moveTo(-400, 1620);
+  cityPath.moveTo(-400, HORIZON_Y + 40);
   x = -400;
   while (x < 1500) {
-    w = 70 + r() * 110; h = 170 + r() * 440;
-    cityPath.lineTo(x, 1620 - h);
-    cityPath.lineTo(x + w, 1620 - h);
-    x += w + 10 + r() * 30;
+    w = 60 + r() * 90; h = 110 + r() * 300;
+    cityPath.lineTo(x, HORIZON_Y + 40 - h);
+    cityPath.lineTo(x + w, HORIZON_Y + 40 - h);
+    x += w + 14 + r() * 40;
   }
-  cityPath.lineTo(1500, 1620);
+  cityPath.lineTo(1500, HORIZON_Y + 40);
   cityPath.closePath();
 
+  /* The ground, with a rough top edge. */
   groundPath = new Path2D();
-  groundPath.moveTo(-400, 1600);
+  groundPath.moveTo(-400, HORIZON_Y + 60);
   x = -400;
   var rr = makeRandom(9797);
   while (x < 1500) {
     var gw = 40 + rr() * 120;
-    groundPath.lineTo(x + gw * 0.5, 1600 - 4 - rr() * 16);
+    groundPath.lineTo(x + gw * 0.5, HORIZON_Y + 60 - 4 - rr() * 14);
     x += gw;
-    groundPath.lineTo(x, 1600 + rr() * 6);
+    groundPath.lineTo(x, HORIZON_Y + 60 + rr() * 6);
   }
-  groundPath.lineTo(1500, 2300);
-  groundPath.lineTo(-400, 2300);
+  groundPath.lineTo(1500, 2400);
+  groundPath.lineTo(-400, 2400);
   groundPath.closePath();
 }
 
@@ -646,6 +675,17 @@ function buildSkyLayers() {
       c.arc(cx, cy, cr, 0, 6.2832);
       c.fill();
     }
+    /* Some of those soft clouds run off the edge of the canvas,
+       and the cut-off would show as a hard straight line. Fade
+       the whole layer away at its edges so there is no line. */
+    c.globalCompositeOperation = 'destination-in';
+    var edge = c.createRadialGradient(350, 550, 120, 350, 550, 620);
+    edge.addColorStop(0, 'rgba(255,255,255,1)');
+    edge.addColorStop(0.55, 'rgba(255,255,255,0.85)');
+    edge.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = edge;
+    c.fillRect(0, 0, 700, 1100);
+    c.globalCompositeOperation = 'source-over';
     skyLayers[key] = cv;
   }
 }
@@ -743,20 +783,37 @@ function buildParticles() {
    7. THE PIECES OF THE PICTURE
    ============================================================ */
 
+var HORIZON_Y = 1500;
+
 function drawSky(t, grade) {
   var g = DC.createLinearGradient(0, -700, 0, 1750);
   g.addColorStop(0, grade.sky1);
-  g.addColorStop(0.5, grade.sky2);
-  g.addColorStop(0.82, '#05070c');
+  g.addColorStop(0.45, grade.sky2);
+  g.addColorStop(0.78, '#05070c');
   g.addColorStop(1, '#020305');
   DC.fillStyle = g;
   DC.fillRect(-800, -800, 2800, 3100);
 
   /* The clouds, copied from the one we drew at the start. */
-  var layer = skyLayers[grade.key];
   DC.save();
   DC.globalAlpha = 0.9;
-  DC.drawImage(layer, -140 + Math.sin(t * 0.05) * 40, -260, 1500, 2360);
+  DC.drawImage(skyLayers[grade.key], -140 + Math.sin(t * 0.05) * 40, -260, 1500, 2360);
+  DC.restore();
+
+  /* A band of light along the horizon. He stands in front of it,
+     and that is what turns him into a black shape instead of a
+     dark shape lost in the dark. */
+  var p = Math.min(auraPower(t), 2.0);
+  var hg = DC.createLinearGradient(0, HORIZON_Y - 760, 0, HORIZON_Y + 320);
+  hg.addColorStop(0, hexA(grade.aura, 0));
+  hg.addColorStop(0.42, hexA(grade.aura, 0.10 + 0.09 * p));
+  hg.addColorStop(0.58, hexA(grade.accent, 0.18 + 0.14 * p));
+  hg.addColorStop(0.72, hexA(grade.aura, 0.08 + 0.06 * p));
+  hg.addColorStop(1, hexA(grade.aura, 0));
+  DC.save();
+  DC.globalCompositeOperation = 'lighter';
+  DC.fillStyle = hg;
+  DC.fillRect(-800, HORIZON_Y - 760, 2800, 1080);
   DC.restore();
 }
 
@@ -786,23 +843,23 @@ function drawBolts(t, grade) {
 /* The city. The buildings need a bright top edge or they just
    disappear into the dark. */
 function drawCity(grade, t) {
-  DC.fillStyle = '#0a0e1a';
+  DC.fillStyle = '#070a14';
   DC.fill(cityPathFar);
   DC.save();
-  DC.strokeStyle = hexA(grade.rim, 0.18);
-  DC.lineWidth = 2.5;
+  DC.strokeStyle = hexA(grade.rim, 0.16);
+  DC.lineWidth = 2;
   DC.stroke(cityPathFar);
   DC.restore();
 
-  DC.fillStyle = '#05070e';
+  DC.fillStyle = '#030408';
   DC.fill(cityPath);
   DC.save();
-  DC.strokeStyle = hexA(grade.rim, 0.30);
-  DC.lineWidth = 3;
+  DC.strokeStyle = hexA(grade.rim, 0.26);
+  DC.lineWidth = 2.5;
   DC.stroke(cityPath);
   DC.restore();
 
-  DC.fillStyle = '#030407';
+  DC.fillStyle = '#020306';
   DC.fill(groundPath);
   DC.save();
   DC.strokeStyle = hexA(grade.rim, 0.22);
@@ -815,19 +872,20 @@ function drawCity(grade, t) {
    like he is standing in front of something powerful. */
 function drawBackLight(t, grade, f) {
   var power = auraPower(t);
-  var cx = f.heroX, cy = f.heroY - 430;
-  var rad = 700 + 700 * Math.min(power, 1.8);
+  var cx = f.heroX, cy = f.heroY - 380;
+  var rad = 620 + 460 * Math.min(power, 1.6);
+  var a = Math.min(0.42, 0.15 + 0.17 * power);
 
   DC.save();
   DC.globalCompositeOperation = 'lighter';
   var rg = DC.createRadialGradient(cx, cy, 0, cx, cy, rad);
-  var a = Math.min(0.7, 0.20 * power);
-  rg.addColorStop(0, hexA(grade.aura, a));
-  rg.addColorStop(0.35, hexA(grade.aura, a * 0.35));
+  rg.addColorStop(0, hexA(grade.accent, a));
+  rg.addColorStop(0.45, hexA(grade.aura, a * 0.45));
   rg.addColorStop(1, hexA(grade.aura, 0));
   DC.fillStyle = rg;
   DC.beginPath();
-  DC.arc(cx, cy, rad, 0, 6.2832);
+  /* Taller than it is wide, because the picture is tall. */
+  DC.ellipse(cx, cy, rad, rad * 1.3, 0, 0, 6.2832);
   DC.fill();
   DC.restore();
 }
@@ -836,19 +894,20 @@ function drawBackLight(t, grade, f) {
    thing that says "aura". */
 function drawBeams(t, grade, f) {
   var power = auraPower(t);
-  if (power <= 0.05) { return; }
-  var cx = f.heroX, cy = f.heroY - 430;
+  if (power <= 0.55) { return; }
+  var cx = f.heroX, cy = f.heroY - 400;
   var n = 14;
   var spin = t * 0.09;
+  var reach = Math.min(power, 1.8);
 
   DC.save();
   DC.globalCompositeOperation = 'lighter';
   for (var i = 0; i < n; i++) {
     var a0 = spin + (i / n) * 6.2832;
-    var w = 0.045 + 0.02 * Math.sin(t * 0.9 + i * 2.1);
-    var len = 1200 + 500 * Math.sin(t * 0.7 + i);
-    var al = 0.10 * Math.min(power, 1.6) * (0.6 + 0.4 * Math.sin(t * 1.3 + i * 1.7));
-    if (al <= 0.004) { continue; }
+    var w = 0.030 + 0.014 * Math.sin(t * 0.9 + i * 2.1);
+    var len = 900 + 420 * Math.sin(t * 0.7 + i);
+    var al = 0.030 * reach * (0.6 + 0.4 * Math.sin(t * 1.3 + i * 1.7));
+    if (al <= 0.003) { continue; }
     var g = DC.createLinearGradient(cx, cy, cx + Math.cos(a0) * len, cy + Math.sin(a0) * len);
     g.addColorStop(0, hexA(grade.accent, al));
     g.addColorStop(0.4, hexA(grade.aura, al * 0.5));
@@ -915,25 +974,27 @@ function drawAura(t, grade, f) {
 function drawEyes(t, grade, f, pose, strength) {
   if (strength <= 0.02) { return; }
   var hp = headAt(f, pose);
-  var eye = 9.5, gap = 24;
+  var eye = 13, gap = 26;
 
   DC.save();
   DC.globalCompositeOperation = 'lighter';
   for (var s = -1; s <= 1; s += 2) {
     var ex = hp.x + s * gap + 6;
     var ey = hp.y + 6;
-    var g = DC.createRadialGradient(ex, ey, 0, ex, ey, eye * 8);
+    /* A small tight glow, so the two eyes stay two eyes and do
+       not blur into one big ball of light. */
+    var g = DC.createRadialGradient(ex, ey, 0, ex, ey, eye * 3.6);
     g.addColorStop(0, 'rgba(255,255,255,' + (0.95 * strength) + ')');
-    g.addColorStop(0.25, hexA(grade.accent, 0.8 * strength));
+    g.addColorStop(0.24, hexA(grade.accent, 0.5 * strength));
     g.addColorStop(1, hexA(grade.aura, 0));
     DC.fillStyle = g;
     DC.beginPath();
-    DC.arc(ex, ey, eye * 8, 0, 6.2832);
+    DC.arc(ex, ey, eye * 3.6, 0, 6.2832);
     DC.fill();
 
     DC.fillStyle = 'rgba(255,255,255,' + clamp(strength, 0, 1) + ')';
     DC.beginPath();
-    DC.ellipse(ex, ey, eye, eye * 0.42, -0.16 * s, 0, 6.2832);
+    DC.ellipse(ex, ey, eye, eye * 0.50, -0.16 * s, 0, 6.2832);
     DC.fill();
   }
   DC.restore();
@@ -1082,17 +1143,19 @@ function drawSpeedLines(t, grade, f, amount) {
 /* The huge light in the very last shot. */
 function drawFinalSun(t, grade, f) {
   var u = clamp((t - 53.5) / 2.6, 0, 1);
-  var power = kf(t, [[53.5, 0], [53.78, 1.5], [55, 1.1], [60, 0.32]]);
+  var power = kf(t, [[53.5, 0], [53.78, 1.35], [55, 1.0], [60, 0.28]]);
   if (power <= 0.01) { return; }
   var cx = f.heroX, cy = f.heroY - 470;
-  var r = 320 + 1600 * u;
+  var r = 220 + 900 * u;
 
   DC.save();
   DC.globalCompositeOperation = 'lighter';
   var g = DC.createRadialGradient(cx, cy, 0, cx, cy, r);
-  g.addColorStop(0, 'rgba(255,255,255,' + Math.min(1, power) + ')');
-  g.addColorStop(0.12, hexA(grade.accent, Math.min(1, power) * 0.95));
-  g.addColorStop(0.36, hexA(grade.aura, Math.min(1, power) * 0.5));
+  /* A small white hot middle, and a wide soft glow around it, so
+     he stays a black shape in front of the light. */
+  g.addColorStop(0, 'rgba(255,255,255,' + (power * 0.95).toFixed(3) + ')');
+  g.addColorStop(0.09, hexA(grade.accent, power * 0.62));
+  g.addColorStop(0.30, hexA(grade.aura, power * 0.26));
   g.addColorStop(1, hexA(grade.aura, 0));
   DC.fillStyle = g;
   DC.beginPath();
@@ -1145,15 +1208,23 @@ function speedAmount(t) {
   return kf(t, [[17.8, 0], [18.2, 1], [19.4, 0.35], [25, 0]]);
 }
 function bloomAmount(t) {
-  if (t < 11.5) { return 0.55; }
-  if (t < 18) { return 0.75; }
-  if (t < 25) { return 1.05; }
-  if (t < 32.5) { return 0.95; }
-  if (t < 39.5) { return 1.15; }
-  if (t < 46.5) { return 1.0; }
-  if (t < 52) { return 0.55; }
-  if (t < 53.5) { return 0.2; }
-  return 1.45;
+  if (t < 11.5) { return 0.30; }
+  if (t < 18) { return 0.42; }
+  if (t < 25) { return 0.62; }
+  if (t < 32.5) { return 0.55; }
+  if (t < 39.5) { return 0.68; }
+  if (t < 46.5) { return 0.60; }
+  if (t < 52) { return 0.34; }
+  if (t < 53.5) { return 0.15; }
+  return 0.85;
+}
+
+/* How bright the whole picture is. The first seconds are almost
+   dark: one small light in a black room. */
+function exposureAt(t) {
+  if (t < 2) { return kf(t, [[0, 0.05], [2, 0.34]]); }
+  if (t < 6) { return kf(t, [[2, 0.34], [4.5, 0.6], [6, 1]]); }
+  return 1;
 }
 
 /* ============================================================
@@ -1287,6 +1358,14 @@ function reelDraw(t) {
   camPush(f, 0.58);
   drawCity(grade, t);
   DC.restore();
+
+  /* ---- the opening is almost dark: the world is barely there,
+     and the only light is the one small spark ---- */
+  var expo = exposureAt(t);
+  if (expo < 0.999) {
+    DC.fillStyle = 'rgba(0,0,0,' + (1 - expo).toFixed(3) + ')';
+    DC.fillRect(0, 0, W, H);
+  }
 
   /* ---- light behind him, his beams and his aura ---- */
   camPush(f, 1);
