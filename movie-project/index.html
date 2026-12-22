@@ -3,41 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0b0f">
-  <title>Hassan's Dream Movie Project</title>
-  <meta name="description" content="Hassan's Dream Movie Project - a website about films, in the making.">
-  <!-- The ?v=1 makes the browser fetch a fresh copy after a change.
+  <meta name="theme-color" content="#08080c">
+  <title>The Aura Reel &middot; Hassan's Dream Movie Project</title>
+  <meta name="description" content="A 60 second vertical reel. Superhero aura farming. No words, only visuals.">
+  <!-- The ?v=2 makes the browser fetch a fresh copy after a change.
        Raise the number whenever the styles or the scripts change. -->
-  <link rel="stylesheet" href="style.css?v=1">
-  <!-- The little picture in the browser tab. It is drawn in the file
-       itself, so there is no extra image to keep. -->
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b0f'/%3E%3Cg fill='none' stroke='%23e2b33c' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M7 9h18v14H7zM7 14h18M7 19h18M12 9v5M20 9v5M12 19v4M20 19v4'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2308080c'/%3E%3Cg fill='none' stroke='%23e2b33c' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M11 6l10 10-10 10'/%3E%3C/g%3E%3C/svg%3E">
 </head>
-<body>
+<body class="cinema">
 
 <!-- The strip of film at the very top. It is drawn with CSS, no picture. -->
 <div class="strip" aria-hidden="true"></div>
 
 <main>
-  <div class="wrap">
+  <div class="wrap wrap--narrow">
 
-    <p class="kicker">Reel one &middot; just starting</p>
+    <p class="kicker">Reel one &middot; 60 seconds &middot; vertical</p>
 
-    <h1>Hassan's <em>Dream</em><br>Movie Project</h1>
+    <h1>The <em>Aura</em><br>Reel</h1>
 
     <p class="lede">
-      This is the first page. The folder is ready and this page is live.
-      Now the fun part: deciding what this website actually does.
+      One minute. A hero in the rain. No words on the screen, only pictures
+      and sound. Made for Instagram, so it is tall, not wide.
+    </p>
+
+    <!-- The film itself. reel.mp4 is a real video file in this folder. -->
+    <figure class="player">
+      <video
+        id="reel"
+        src="reel.mp4"
+        poster="poster.jpg"
+        width="1080" height="1920"
+        controls playsinline loop muted autoplay
+        preload="metadata">
+        Your browser cannot play this video.
+      </video>
+      <figcaption class="tiny">
+        Tap the film to hear it. The sound is made by a computer, not a band.
+      </figcaption>
+    </figure>
+
+    <p class="buttons">
+      <a class="btn" href="reel.mp4" download="aura-reel.mp4">Download the film</a>
     </p>
 
     <div class="card">
-      <h2>What happens next</h2>
+      <h2>How it was made</h2>
       <p>
-        Tell Claude what you want this site to be. A place to keep the films
-        you have watched? A page for a film you want to make one day? A
-        review site? Anything you like.
+        There was no camera and no actor. Every picture is drawn by code,
+        one frame at a time &mdash; 1800 frames for 60 seconds. The sound is
+        built from the same code, out of plain tones and noise.
       </p>
-      <p class="tiny">Whatever you say next gets built right here.</p>
+      <p class="tiny">
+        Everything on this page is a plain file. No server, no account,
+        nothing to pay for.
+      </p>
     </div>
 
     <p class="note">Hassan's Dream Movie Project</p>

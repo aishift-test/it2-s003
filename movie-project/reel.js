@@ -239,35 +239,38 @@ function camPush(f, depth) { DC.save(); applyCam(DC, f, depth); }
    cancel each other out if they are put in one path.
    ============================================================ */
 
+/* `hem` is where the bottom of the cape sits, in the same units as the
+   body: y = 0 is the ground, y = -640 is the top of the head. So a hem
+   of -150 leaves the shins and the feet showing below the cape. */
 var POSE_STAND = {
   lean: 0.02, hipDrop: 0,
-  armL: [19, 14], armR: [-19, 14],
-  legL: [-5, 4], legR: [5, 4],
-  cape: { spread: 0.42, len: 0.62, drift: 0.55, wind: 1.0 }
+  armL: [44, 8], armR: [-44, 8],
+  legL: [-9, 4], legR: [9, 4],
+  cape: { spread: 0.22, hem: -150, drift: 0.55, wind: 1.1 }
 };
 var POSE_LAND = {
   lean: 0.16, hipDrop: 0.42,
   armL: [58, 78], armR: [-66, 42],
   legL: [-52, 96], legR: [34, 104],
-  cape: { spread: 0.90, len: 0.95, drift: -0.45, wind: 1.5 }
+  cape: { spread: 0.80, hem: 40, drift: -0.45, wind: 1.6 }
 };
 var POSE_FLOAT = {
   lean: -0.06, hipDrop: 0,
-  armL: [34, 10], armR: [-34, 10],
+  armL: [36, 10], armR: [-36, 10],
   legL: [-3, 2], legR: [3, 2],
-  cape: { spread: 1.15, len: 1.05, drift: 0.10, wind: 0.8 }
+  cape: { spread: 1.05, hem: -110, drift: 0.20, wind: 0.9 }
 };
 var POSE_FISTS = {
   lean: 0.03, hipDrop: 0,
-  armL: [24, 48], armR: [-24, 48],
+  armL: [26, 50], armR: [-26, 50],
   legL: [-9, 5], legR: [9, 5],
-  cape: { spread: 1.15, len: 1.05, drift: -0.20, wind: 1.6 }
+  cape: { spread: 0.85, hem: -195, drift: -0.30, wind: 1.7 }
 };
 var POSE_SPREAD = {
   lean: -0.10, hipDrop: 0,
-  armL: [98, 4], armR: [-98, 4],
+  armL: [72, 12], armR: [-72, 12],
   legL: [-7, 2], legR: [7, 2],
-  cape: { spread: 1.45, len: 1.10, drift: 0.00, wind: 1.2 }
+  cape: { spread: 1.30, hem: -115, drift: 0.00, wind: 1.3 }
 };
 
 function copyPose(p) {
@@ -275,7 +278,7 @@ function copyPose(p) {
     lean: p.lean, hipDrop: p.hipDrop,
     armL: [p.armL[0], p.armL[1]], armR: [p.armR[0], p.armR[1]],
     legL: [p.legL[0], p.legL[1]], legR: [p.legR[0], p.legR[1]],
-    cape: { spread: p.cape.spread, len: p.cape.len, drift: p.cape.drift, wind: p.cape.wind }
+    cape: { spread: p.cape.spread, hem: p.cape.hem, drift: p.cape.drift, wind: p.cape.wind }
   };
 }
 
@@ -290,7 +293,7 @@ function blendPose(a, b, u) {
     legR: [mix(a.legR[0], b.legR[0]), mix(a.legR[1], b.legR[1])],
     cape: {
       spread: mix(a.cape.spread, b.cape.spread),
-      len: mix(a.cape.len, b.cape.len),
+      hem: mix(a.cape.hem, b.cape.hem),
       drift: mix(a.cape.drift, b.cape.drift),
       wind: mix(a.cape.wind, b.cape.wind)
     }
@@ -338,11 +341,11 @@ function poseAt(t) {
     p = copyPose(POSE_STAND);
     p.legL = [-26 * Math.sin(ph), 6 + 34 * clamp(Math.sin(ph + 1.6), 0, 1)];
     p.legR = [26 * Math.sin(ph), 6 + 34 * clamp(-Math.sin(ph + 1.6), 0, 1)];
-    p.armL = [19 - 22 * Math.sin(ph), 18];
-    p.armR = [-19 + 22 * Math.sin(ph), 18];
+    p.armL = [28 - 24 * Math.sin(ph), 20];
+    p.armR = [-28 + 24 * Math.sin(ph), 20];
     p.hipDrop = 0.03 + 0.03 * Math.abs(Math.sin(ph));
     p.lean = 0.05;
-    p.cape = { spread: 0.85, len: 1.00, drift: 0.5, wind: 2.2 };
+    p.cape = { spread: 0.70, hem: -120, drift: 0.62, wind: 2.2 };
     return p;
   }
   if (t < 52) {
@@ -400,35 +403,42 @@ function heroParts(t, pose) {
   var hipLx = -42, hipRx = 42;
   var i, u, p;
 
-  /* --- the cape, behind everything --- */
+  /* --- the cape, behind everything ---
+     It hangs from the shoulders, flares out as it falls, and its hem
+     stops short of the ground so the legs and the feet still show. */
   p = new Path2D();
   var N = 15;
   var topPts = [], botPts = [];
   var wind = pose.cape.wind, spread = pose.cape.spread, drift = pose.cape.drift;
+  var hem = pose.cape.hem, tilt = -drift * 130;
+  var hemHalf = 105 + spread * 115;
+  /* Uneven hem lengths, so the bottom edge looks torn, not combed. */
+  var jagSeed = [9, -5, 15, -13, 3, -17, 11, -7, 14, -11, 5, -14, 17, -3, 7];
 
   for (i = 0; i < N; i++) {
     u = i / (N - 1);
+    var off = (u - 0.5) * 2;              /* -1 at the left edge, +1 at the right */
     var tx = shLx + (shRx - shLx) * u;
-    topPts.push([tx, shY - 6 + 8 * Math.sin(u * 3.1)]);
+    topPts.push([tx, shY - 4 + 6 * Math.sin(u * 3.1)]);
     /* Each strip of the cape moves on its own little wave. */
-    var wave = Math.sin(t * (2.1 + wind * 1.2) + u * 5.2) * (7 + 15 * wind);
-    var bx = tx * (1 + spread * 0.85)
-           + drift * 200 * (1 - Math.abs(u - 0.5) * 0.8) + wave;
-    var by = 10 + spread * 60 + pose.cape.len * 70
-           + Math.sin(t * (1.5 + wind * 0.8) + u * 4.3) * (8 + 16 * wind);
+    var wave = Math.sin(t * (2.1 + wind * 1.2) + u * 5.2) * (6 + 13 * wind) * (0.4 + 0.6 * Math.abs(off));
+    var bx = off * hemHalf + drift * 230 * (1 - Math.abs(off) * 0.55) + wave;
+    var jag = jagSeed[i] * (0.5 + spread * 0.5);
+    var by = hem + tilt * off + jag
+           + Math.sin(t * (1.5 + wind * 0.8) + u * 4.3) * (7 + 14 * wind);
     botPts.push([bx, by]);
   }
   p.moveTo(topPts[0][0], topPts[0][1]);
   for (i = 1; i < N; i++) { p.lineTo(topPts[i][0], topPts[i][1]); }
 
-  /* Down the right hand side. It bows outwards, so the cape
-     hangs like cloth instead of being a straight sided box. */
+  /* Down the right hand side. It hugs the arm at the top and only
+     flares out low down, so the arms stay clear of the cape. */
   var s;
   for (s = 1; s <= 4; s++) {
     var u2 = s / 4;
     p.lineTo(
-      shRx + (botPts[N - 1][0] - shRx) * Math.pow(u2, 0.65) + spread * 45 * Math.sin(u2 * 3.14),
-      shY + (botPts[N - 1][1] - shY) * u2
+      shRx + (botPts[N - 1][0] - shRx) * Math.pow(u2, 1.7) + spread * 20 * Math.sin(u2 * 3.14),
+      shY + (botPts[N - 1][1] - shY) * Math.pow(u2, 0.88)
     );
   }
   /* Across the bottom, right to left. */
@@ -437,8 +447,8 @@ function heroParts(t, pose) {
   for (s = 4; s >= 1; s--) {
     var u3 = s / 4;
     p.lineTo(
-      shLx + (botPts[0][0] - shLx) * Math.pow(u3, 0.65) - spread * 45 * Math.sin(u3 * 3.14),
-      shY + (botPts[0][1] - shY) * u3
+      shLx + (botPts[0][0] - shLx) * Math.pow(u3, 1.7) - spread * 20 * Math.sin(u3 * 3.14),
+      shY + (botPts[0][1] - shY) * Math.pow(u3, 0.88)
     );
   }
   p.closePath();

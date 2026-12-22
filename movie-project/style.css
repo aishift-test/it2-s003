@@ -136,3 +136,49 @@ h1 em {
   .strip { height: 56px; }
   .wrap { padding-bottom: 80px; }
 }
+
+/* ============================================================
+   The reel page. Same dark cinema, but now a film sits in the
+   middle of it. The film is tall, so the page is narrow.
+   ============================================================ */
+
+body.cinema { background: #08080c; }
+
+.wrap--narrow { max-width: 520px; }
+
+.player {
+  margin: 0 0 26px;
+  padding: 0;
+}
+
+/* A black frame around the film, so it looks like a screen. */
+.player video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1080 / 1920;
+  background: #000;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, .75);
+}
+
+.player figcaption { margin-top: 12px; }
+
+.buttons { margin: 0 0 40px; }
+
+.btn {
+  display: inline-block;
+  padding: 15px 26px;
+  background: var(--gold);
+  color: #14100a;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 4px;
+}
+
+.btn:hover { background: #f0c757; }
+.btn:active { transform: translateY(1px); }
