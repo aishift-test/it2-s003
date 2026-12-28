@@ -1,0 +1,375 @@
+/* ============================================================
+   2029 Vision Board
+   The look comes from one palette, five colours:
+     #f7f3ea  cream   the page
+     #17140f  ink     the words
+     #2b2650  deep    the top bar and the dark strips
+     #e3a92b  gold    the bright one
+     #6b5f9e  lilac   soft lines on the dark strip
+   A warm paper page, hard edges, thin black lines.
+   Built for phones first. One wider-screen block at the bottom.
+   ============================================================ */
+
+:root {
+  --cream: #f7f3ea;   /* the page behind everything */
+  --ink:   #17140f;   /* the main words, and every border */
+  --deep:  #2b2650;   /* the top bar and the dark strips */
+  --gold:  #e3a92b;   /* buttons and highlights */
+  --lilac: #6b5f9e;   /* quiet lines on the dark strip */
+
+  --dim:   #6f6656;   /* quiet words on cream */
+  --paper: #ffffff;   /* the inside of an input */
+  --red:   #b8341f;   /* a warning */
+
+  --sans:  "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --serif: Georgia, "Times New Roman", serif;
+}
+
+* { box-sizing: border-box; }
+
+/* A hidden thing must really be hidden. The rule below is needed
+   because .btn sets display, and that would beat the browser's own
+   rule for the hidden attribute. */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap {
+  width: 100%;
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ---------- headings and small text ---------- */
+
+h2 {
+  font-family: var(--sans);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  font-size: 15px;
+  margin: 0;
+}
+
+/* ---------- the top bar ---------- */
+
+.nav {
+  background: var(--deep);
+  color: var(--cream);
+  border-bottom: 3px solid var(--ink);
+}
+
+.nav-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  padding-bottom: 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: var(--gold);
+  color: var(--deep);
+  border: 2px solid var(--ink);
+}
+
+.brand-mark svg { width: 18px; height: 18px; }
+
+.brand-name {
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  font-size: 15px;
+}
+
+.brand-name em {
+  font-style: normal;
+  color: var(--gold);
+}
+
+.brand-year {
+  font-family: var(--serif);
+  font-size: 20px;
+  color: var(--lilac);
+  letter-spacing: 0.06em;
+}
+
+/* ---------- the hero ---------- */
+
+.hero {
+  padding: 44px 0 26px;
+  text-align: center;
+  border-bottom: 2px solid var(--ink);
+}
+
+.kicker {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.hero-year {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(64px, 22vw, 132px);
+  line-height: 0.9;
+  margin: 0;
+  letter-spacing: 0.02em;
+}
+
+.hero-line {
+  margin: 14px auto 0;
+  max-width: 30ch;
+  color: var(--dim);
+}
+
+.countdown {
+  display: inline-block;
+  margin: 20px 0 0;
+  padding: 7px 14px;
+  background: var(--gold);
+  border: 2px solid var(--ink);
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------- the form ---------- */
+
+.panel {
+  margin: 30px 0;
+  padding: 20px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.panel h2 { margin-bottom: 14px; }
+
+.field {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.field-name {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dim);
+}
+
+.field input[type="text"] {
+  width: 100%;
+  padding: 12px 12px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+}
+
+.field input[type="text"]:focus-visible,
+.field input[type="file"]:focus-visible,
+.btn:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.field input[type="file"] {
+  width: 100%;
+  font: inherit;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.field input[type="file"]::file-selector-button {
+  margin-right: 10px;
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--cream);
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+.btn {
+  display: inline-block;
+  padding: 13px 20px;
+  font: inherit;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  background: var(--gold);
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+.btn:hover { background: #f0bc45; }
+
+.btn-quiet {
+  background: transparent;
+  color: var(--dim);
+  border-color: var(--dim);
+  font-size: 12px;
+  padding: 9px 14px;
+}
+
+.btn-quiet:hover { background: var(--cream); color: var(--red); border-color: var(--red); }
+
+.note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--dim);
+  min-height: 1.2em;
+}
+
+.note.is-bad { color: var(--red); font-weight: 700; }
+
+/* ---------- the board ---------- */
+
+.board { padding-bottom: 40px; }
+
+.board-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+}
+
+.count {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--dim);
+}
+
+.grid {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  overflow: hidden;
+}
+
+.card-pic {
+  aspect-ratio: 4 / 3;
+  background: var(--deep);
+  border-bottom: 2px solid var(--ink);
+}
+
+.card-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.card-text {
+  margin: 0;
+  padding: 16px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.card-no-pic .card-text {
+  padding-top: 34px;
+}
+
+.card-no-pic .card-text::before {
+  content: "\201C";
+  position: absolute;
+  top: 6px;
+  left: 12px;
+  font-family: var(--serif);
+  font-size: 46px;
+  line-height: 1;
+  color: var(--gold);
+}
+
+.del {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  line-height: 1;
+  color: var(--cream);
+  background: var(--deep);
+  border: 2px solid var(--ink);
+  cursor: pointer;
+}
+
+.del:hover { background: var(--red); }
+
+.empty {
+  margin: 26px 0 0;
+  padding: 30px 20px;
+  text-align: center;
+  color: var(--dim);
+  border: 2px dashed var(--dim);
+}
+
+.board-foot { margin: 26px 0 0; text-align: center; }
+
+/* ---------- the footer ---------- */
+
+.foot {
+  border-top: 3px solid var(--ink);
+  background: var(--deep);
+  color: var(--lilac);
+  padding: 18px 0;
+  font-size: 13px;
+}
+
+.foot p { margin: 0; text-align: center; }
+
+/* ---------- wider screens ---------- */
+
+@media (min-width: 640px) {
+  .grid { grid-template-columns: 1fr 1fr; }
+  .hero { padding: 58px 0 34px; }
+}
